@@ -6,7 +6,7 @@ sdl_dep = dependency('sdl3', version: '>=3.2.4')
 png_dep = dependency('libpng')
 jpg_dep = dependency('libjpeg', required: false)
 
-img_args = ['-DLOAD_PNG', '-DSAVE_PNG']
+img_args = ['-DLOAD_PNG', '-DLOAD_JPEG', '-DUSE_STBIMAGE']
 
 subdir('src')
 img_lib = library('sdl3_image',
