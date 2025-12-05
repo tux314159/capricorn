@@ -3,5 +3,5 @@ project('capricorn', 'c',
 
 sdl3_dep = dependency('sdl3')
 
-executable('main', 'main.c',
+executable('main', 'src/main.c',
            dependencies: sdl3_dep)
