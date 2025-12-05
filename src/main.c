@@ -1,20 +1,21 @@
-#define SDL_MAIN_USE_CALLBACKS 1 /* use the callbacks instead of main() */
+#include <stdio.h>
+#define SDL_MAIN_USE_CALLBACKS 1
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
+#include <stdlib.h>
 
-/* We will use this renderer to draw into this window every frame. */
-static SDL_Window *window = NULL;
-static SDL_Renderer *renderer = NULL;
-static SDL_AudioStream *stream = NULL;
+#include "appstate.h"
+
 static int current_sine_sample = 0;
-
-static SDL_Texture *sprite = NULL;
 
 /* This function runs once at startup. */
 SDL_AppResult
-SDL_AppInit(void **appstate, int argc, char *argv[])
+SDL_AppInit(void **st_, int argc, char *argv[])
 {
+	SDL_Window *window = NULL;
+	SDL_Renderer *renderer = NULL;
+	SDL_AudioStream *audio_stream = NULL;
 	SDL_AudioSpec spec;
 
 	SDL_SetAppMetadata("Rhythm game", "1.0", "");
@@ -49,31 +50,38 @@ SDL_AppInit(void **appstate, int argc, char *argv[])
 	spec.channels = 1;
 	spec.format = SDL_AUDIO_F32;
 	spec.freq = 8000;
-	stream = SDL_OpenAudioDeviceStream(
+	audio_stream = SDL_OpenAudioDeviceStream(
 		SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK,
 		&spec,
 		NULL,
 		NULL
 	);
-	if (!stream) {
+	if (!audio_stream) {
 		SDL_Log("Couldn't create audio stream: %s", SDL_GetError());
 		return SDL_APP_FAILURE;
 	}
 
 	/* SDL_OpenAudioDeviceStream starts the device paused. You have to tell it
 	 * to start! */
-	SDL_ResumeAudioStreamDevice(stream);
+	SDL_ResumeAudioStreamDevice(audio_stream);
 
-	sprite = IMG_LoadTexture(renderer, "assets/obj_hit.png");
-	if (!sprite)
-		SDL_Log("Couldn't open texture: %s", SDL_GetError());
+	/* Set up st */
+	*st_ = malloc(sizeof(struct Appstate));
+	struct Appstate *st = *st_;
+	appstate_init(st);
+	st->window = window;
+	st->renderer = renderer;
+	st->audio_stream = audio_stream;
+	st->sprites.obj_primary = IMG_LoadTexture(renderer, "assets/obj_hit.png");
+	st->sprites.obj_secondary =
+		IMG_LoadTexture(renderer, "assets/obj_hit2.png");
 
-	return SDL_APP_CONTINUE; /* carry on with the program! */
+	return SDL_APP_CONTINUE;
 }
 
 /* This function runs when a new event (mouse input, keypresses, etc) occurs. */
 SDL_AppResult
-SDL_AppEvent(void *appstate, SDL_Event *event)
+SDL_AppEvent(void *st, SDL_Event *event)
 {
 	if (event->type == SDL_EVENT_QUIT) {
 		return SDL_APP_SUCCESS; /* end the program, reporting success to the OS.
@@ -84,8 +92,9 @@ SDL_AppEvent(void *appstate, SDL_Event *event)
 
 /* This function runs once per frame, and is the heart of the program. */
 SDL_AppResult
-SDL_AppIterate(void *appstate)
+SDL_AppIterate(void *st_)
 {
+	struct Appstate *st = st_;
 	/* see if we need to feed the audio stream more data yet.
 	   We're being lazy here, but if there's less than half a second queued,
 	   generate more. A sine wave is unchanging audio--easy to stream--but for
@@ -93,38 +102,36 @@ SDL_AppIterate(void *appstate)
 	   time! */
 	const int minimum_audio = (8000 * sizeof(float)) /
 		2; /* 8000 float samples per second. Half of that. */
-	if (SDL_GetAudioStreamQueued(stream) < minimum_audio) {
+	if (SDL_GetAudioStreamQueued(st->audio_stream) < minimum_audio) {
 		static float samples[512]; /* this will feed 512 samples each frame
 		                              until we get to our maximum. */
-		int i;
-
 		/* generate a 440Hz pure tone */
-		for (i = 0; i < SDL_arraysize(samples); i++) {
+		for (size_t i = 0; i < SDL_arraysize(samples); i++) {
 			const int freq = 440;
 			const float phase = current_sine_sample * freq / 8000.0f;
 			samples[i] = SDL_sinf(phase * 2 * SDL_PI_F);
 			current_sine_sample++;
 		}
 
-		/* wrapping around to avoid floating-point errors */
+		/* wrsting around to avoid floating-point errors */
 		current_sine_sample %= 8000;
 
 		/* feed the new data to the stream. It will queue at the end, and
 		 * trickle out as the hardware needs more data. */
-		SDL_PutAudioStreamData(stream, samples, sizeof(samples));
+		SDL_PutAudioStreamData(st->audio_stream, samples, sizeof(samples));
 	}
 
 	/* we're not doing anything with the renderer, so just blank it out. */
-	SDL_RenderClear(renderer);
-	SDL_RenderTexture(renderer, sprite, NULL, NULL);
-	SDL_RenderPresent(renderer);
+	SDL_RenderClear(st->renderer);
+	SDL_RenderTexture(st->renderer, st->sprites.obj_primary, NULL, NULL);
+	SDL_RenderPresent(st->renderer);
 
 	return SDL_APP_CONTINUE; /* carry on with the program! */
 }
 
 /* This function runs once at shutdown. */
 void
-SDL_AppQuit(void *appstate, SDL_AppResult result)
+SDL_AppQuit(void *st, SDL_AppResult result)
 {
 	/* SDL will clean up the window/renderer for us. */
 }

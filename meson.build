@@ -1,11 +1,23 @@
 project('capricorn', 'c',
-  default_options: 'default_library=static')
+  default_options: ['c_std=c17', 'warning_level=3']
+)
+
+cc = meson.get_compiler('c')
+add_project_arguments(
+  cc.get_supported_arguments([
+    '-Wno-parentheses',
+    '-Wno-unused-parameter',
+    '-Wno-type-limits',
+  ]),
+  language: 'c'
+)
 
 incdir = include_directories('include')
 
 sdl3_dep = dependency('sdl3')
 sdl3_image_dep = dependency('sdl3_image')
 
-executable('main', 'src/main.c',
+executable('main', ['src/main.c', 'src/appstate.c'],
   include_directories: [incdir],
-  dependencies: [sdl3_dep, sdl3_image_dep])
+  dependencies: [sdl3_dep, sdl3_image_dep]
+)
