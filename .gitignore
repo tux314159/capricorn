@@ -1,4 +1,4 @@
 build/
-subprojects/**
+subprojects/*
 !subprojects/*.wrap
-!subprojects/packagefiles
+!subprojects/packagefiles/
