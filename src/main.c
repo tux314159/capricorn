@@ -1,14 +1,7 @@
-/*
- * This example code creates a simple audio stream for playing sound, and
- * generates a sine wave sound effect for it to play as time goes on. This
- * is the simplest way to get up and running with procedural sound.
- *
- * This code is public domain. Feel free to use it for any purpose!
- */
-
 #define SDL_MAIN_USE_CALLBACKS 1 /* use the callbacks instead of main() */
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include <SDL3_image/SDL_image.h>
 
 /* We will use this renderer to draw into this window every frame. */
 static SDL_Window *window = NULL;
@@ -16,27 +9,23 @@ static SDL_Renderer *renderer = NULL;
 static SDL_AudioStream *stream = NULL;
 static int current_sine_sample = 0;
 
+static SDL_Texture *sprite = NULL;
+
 /* This function runs once at startup. */
 SDL_AppResult
 SDL_AppInit(void **appstate, int argc, char *argv[])
 {
 	SDL_AudioSpec spec;
 
-	SDL_SetAppMetadata(
-		"Example Audio Simple Playback",
-		"1.0",
-		"com.example.audio-simple-playback"
-	);
+	SDL_SetAppMetadata("Rhythm game", "1.0", "");
 
 	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {
 		SDL_Log("Couldn't initialize SDL: %s", SDL_GetError());
 		return SDL_APP_FAILURE;
 	}
 
-	/* we don't _need_ a window for audio-only things but it's good policy to
-	 * have one. */
 	if (!SDL_CreateWindowAndRenderer(
-			"examples/audio/simple-playback",
+			"game",
 			640,
 			480,
 			SDL_WINDOW_RESIZABLE,
@@ -74,6 +63,10 @@ SDL_AppInit(void **appstate, int argc, char *argv[])
 	/* SDL_OpenAudioDeviceStream starts the device paused. You have to tell it
 	 * to start! */
 	SDL_ResumeAudioStreamDevice(stream);
+
+	sprite = IMG_LoadTexture(renderer, "assets/obj_hit.png");
+	if (!sprite)
+		SDL_Log("Couldn't open texture: %s", SDL_GetError());
 
 	return SDL_APP_CONTINUE; /* carry on with the program! */
 }
@@ -123,6 +116,7 @@ SDL_AppIterate(void *appstate)
 
 	/* we're not doing anything with the renderer, so just blank it out. */
 	SDL_RenderClear(renderer);
+	SDL_RenderTexture(renderer, sprite, NULL, NULL);
 	SDL_RenderPresent(renderer);
 
 	return SDL_APP_CONTINUE; /* carry on with the program! */
