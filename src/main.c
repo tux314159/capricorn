@@ -28,7 +28,7 @@ SDL_AppInit(void **st_, int argc, char *argv[])
 	if (!SDL_CreateWindowAndRenderer(
 			"game",
 			640,
-			480,
+			640,
 			SDL_WINDOW_RESIZABLE,
 			&window,
 			&renderer
@@ -39,7 +39,7 @@ SDL_AppInit(void **st_, int argc, char *argv[])
 	SDL_SetRenderLogicalPresentation(
 		renderer,
 		640,
-		480,
+		640,
 		SDL_LOGICAL_PRESENTATION_LETTERBOX
 	);
 
@@ -65,7 +65,7 @@ SDL_AppInit(void **st_, int argc, char *argv[])
 	 * to start! */
 	SDL_ResumeAudioStreamDevice(audio_stream);
 
-	/* Set up st */
+	/* Set up appstate */
 	*st_ = malloc(sizeof(struct Appstate));
 	struct Appstate *st = *st_;
 	appstate_init(st);
@@ -123,7 +123,7 @@ SDL_AppIterate(void *st_)
 
 	/* we're not doing anything with the renderer, so just blank it out. */
 	SDL_RenderClear(st->renderer);
-	SDL_RenderTexture(st->renderer, st->sprites.obj_primary, NULL, NULL);
+	/* TODO: judgement areas, 4+2 */
 	SDL_RenderPresent(st->renderer);
 
 	return SDL_APP_CONTINUE; /* carry on with the program! */

@@ -1,0 +1,7 @@
+#ifndef INCLUDE_GAME_CONSTANTS_H
+#define INCLUDE_GAME_CONSTANTS_H
+
+#define GAME_AREA_W 640
+#define GAME_AREA_H 640
+
+#endif
