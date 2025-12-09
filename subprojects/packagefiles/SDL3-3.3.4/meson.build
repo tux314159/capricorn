@@ -259,11 +259,15 @@ if host_machine.system() == 'linux'
   sdl_deps += dependency('wayland-client')
   sdl_deps += dependency('wayland-egl')
   sdl_deps += dependency('wayland-cursor')
-  # sdl_deps += dependency('xkbcommon')
   sdl_deps += dependency('xkbcommon')
   cdata.set('HAVE_DBUS_DBUS_H', 1)
   wayland_scanner = find_program('wayland-scanner')
   subdir('wayland-protocols')
+  
+  xkbcommon_version = dependency('xkbcommon').version().split('.')
+  cdata.set('SDL_XKBCOMMON_VERSION_MAJOR', xkbcommon_version[0])
+  cdata.set('SDL_XKBCOMMON_VERSION_MINOR', xkbcommon_version[1])
+  cdata.set('SDL_XKBCOMMON_VERSION_PATCH', xkbcommon_version[2])
 elif host_machine.system() == 'windows'
   cdata.set('SDL_PLATFORM_WIN32', 1)
   cdata.set('SDL_THREAD_WINDOWS', 1)
