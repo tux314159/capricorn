@@ -1,7 +1,7 @@
 project(
   'sdl3',
   'c',
-  version: '3.2.10',
+  version: '3.2.28',
   license: 'zlib',
   meson_version: '>=1.6',
   default_options: ['c_std=none'],
@@ -188,8 +188,9 @@ check_functions = [
   ['HAVE_FSEEKO64', 'fseeko64', '#include<stdio.h>'],
   # check token ['HAVE_MEMFD_CREATE']
   # check token ['HAVE_POSIX_FALLOCATE']
-  ['HAVE_SIGACTION', 'sigaction', '#include<signal.h>'],
+  ['HAVE_INDEX', 'index', '#include<strings.h>'],
   # check token ['HAVE_SA_SIGACTION']
+  ['HAVE_SIGTIMEDWAIT', 'sigtimedwait', '#include<signal.h>'],
   # check token ['HAVE_ST_MTIM']
   ['HAVE_SETJMP', 'setjmp', '#include<setjmp.h>'],
   ['HAVE_NANOSLEEP', 'nanosleep', '#include<time.h>'],
@@ -250,6 +251,8 @@ if host_machine.system() == 'linux'
   cdata.set('SDL_VIDEO_VULKAN', 1)
   cdata.set('SDL_VIDEO_RENDER_VULKAN', 1)
   cdata.set('SDL_TIMER_UNIX', 1)
+  cdata.set('SDL_SENSOR_DUMMY', 1)
+  cdata.set('SDL_POWER_LINUX', 1)
   sdl_deps += dependency('libudev')
   sdl_deps += dependency('dbus-1')
   sdl_deps += dependency('libpipewire-0.3')
