@@ -1,10 +1,10 @@
 [wrap-file]
-directory = SDL3-3.2.28
-source_url = https://github.com/libsdl-org/SDL/releases/download/release-3.2.28/SDL3-3.2.28.tar.gz
-source_filename = SDL3-3.2.28.tar.gz
-source_hash = 1330671214d146f8aeb1ed399fc3e081873cdb38b5189d1f8bb6ab15bbc04211
-patch_directory = SDL3-3.2.28
-source_fallback_url = https://github.com/libsdl-org/SDL/releases/download/release-3.2.28/SDL3-3.2.28.tar.gz
+directory = SDL3-3.3.4
+source_url = https://github.com/libsdl-org/SDL/releases/download/prerelease-3.3.4/SDL3-3.3.4.tar.gz
+source_filename = SDL3-3.3.4.tar.gz
+source_hash = fe9d1f842bc26816dc39ae48d62ed70b13291f4589e61b5942387e4b0f2d2c6c
+patch_directory = SDL3-3.3.4
+source_fallback_url = https://github.com/libsdl-org/SDL/releases/download/prerelease-3.3.4/SDL3-3.3.4.tar.gz
 
 [provide]
 sdl3 = sdl3_dep
