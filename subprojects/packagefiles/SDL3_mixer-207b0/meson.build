@@ -1,5 +1,8 @@
 project('sdl3_mixer', 'c',
-  version: '207b0')
+  version: '207b0',
+  license: 'zlib',
+  meson_version: '>=1.6',
+)
 
 mixer_deps = [
   dependency('sdl3', version: '>=3.3.3'),
