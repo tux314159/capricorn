@@ -5,7 +5,6 @@ source_filename = SDL_mixer-207b02b27abd18104689f343fbe00ad0137a0d76.zip
 source_hash = 3951055a03908fcedef0c7f7b6cd48e8bbe738d7b797f0f3dd893fee209da7f8
 patch_directory = SDL3_mixer-207b0
 source_fallback_url = https://github.com/mesonbuild/wrapdb/releases/download/sdl3_image_3.2.4-1/SDL3_image-3.2.4.tar.gz
-method = cmake
 
 [provide]
 sdl3_mixer = sdl3_mixer_dep

@@ -1,95 +1,94 @@
 project('sdl3_mixer', 'c',
   version: '207b0')
 
-sdl_dep = dependency('sdl3', version: '>=3.3.3')
+mixer_deps = [
+  dependency('sdl3', version: '>=3.3.3'),
+]
+
+feature_args = []
 
 # Built-in decoders
-if get_option('enable_aiff')
+if get_option('enable_aiff').enabled()
   feature_args += '-DDECODER_AIFF'
 endif
 
-if get_option('enable_wav')
+if get_option('enable_wav').enabled()
   feature_args += '-DDECODER_WAV'
 endif
 
-if get_option('enable_voc')
+if get_option('enable_voc').enabled()
   feature_args += '-DDECODER_VOC'
 endif
 
-if get_option('enable_au')
+if get_option('enable_au').enabled()
   feature_args += '-DDECODER_AU'
 endif
 
 # Decoders needing libraries
 flac_dep = dependency('flac', required: get_option('enable_flac_libflac'))
+mixer_deps += flac_dep
 if flac_dep.found()
   feature_args += '-DDECODER_FLAC_LIBFLAC'
 endif
 
-if get_option('enable_flac_drflac')
+if get_option('enable_flac_drflac').enabled()
   feature_args += '-DDECODER_FLAC_DRFLAC'
 endif
 
 libgme_dep = dependency('libgme', required: get_option('enable_gme'))
+mixer_deps += libgme_dep
 if libgme_dep.found()
   feature_args += '-DDECODER_GME'
 endif
 
-libxmp = dependency('libxmp', required: get_option('enable_xmp'))
+libxmp_dep = dependency('libxmp', required: get_option('enable_xmp'))
+mixer_deps += libxmp_dep
 if libxmp_dep.found()
   feature_args += '-DDECODER_XMP'
 endif
 
 mpg123_dep = dependency('mpg123', required: get_option('enable_mp3_mpg123'))
+mixer_deps += mpg123_dep
 if flac_dep.found()
   feature_args += '-DDECODER_MPG_MPG123'
 endif
 
-if get_option('enable_mp3_drmp3')
+if get_option('enable_mp3_drmp3').enabled()
   feature_args += '-DDECODER_MP3_DRMP3'
 endif
 
 fluidsynth_dep = dependency('fluidsynth', required: get_option('enable_midi_fluidsynth'))
+mixer_deps += fluidsynth_dep
 if fluidsynth_dep.found()
   feature_args += '-DDECODER_MIDI_FLUIDSYNTH'
 endif
 
-if get_option('enable_midi_timidity')
+if get_option('enable_midi_timidity').enabled()
   feature_args += '-DDECODER_MIDI_TIMIDITY'
 endif
 
-opus_dep = dependency('opus', required: get_option('enable_opus'))
+# NOTE: this requires libopusfile which is seperate from opus!
+opus_dep = dependency('opusfile', required: get_option('enable_opus'))
+mixer_deps += opus_dep
 if opus_dep.found()
   feature_args += '-DDECODER_OPUS'
 endif
 
-if get_option('enable_vorbis_stb')
+if get_option('enable_vorbis_stb').enabled()
   feature_args += '-DDECODER_OGGVORBIS_STB'
 endif
 
 libvorbisfile_dep = dependency('vorbisfile', required: get_option('enable_vorbis_libvorbisfile'))
-if opus_dep.found()
-  feature_args += '-DDECODER_OGGVORBIS_LIBVORBISFILE'
-endif
-
-libvorbisfile_dep = dependency('vorbisfile', required: get_option('enable_vorbis_libvorbisfile'))
+mixer_deps += libvorbisfile_dep
 if opus_dep.found()
   feature_args += '-DDECODER_OGGVORBIS_LIBVORBISFILE'
 endif
 
 wavpack_dep = dependency('wavpack', required: get_option('enable_wavpack'))
+mixer_deps += wavpack_dep
 if wavpack_dep.found()
   feature_args += '-DDECODER_WAVPACK'
 endif
-
-ogg_dep = dependency(
-  'ogg',
-  required: (
-    get_option('enable_vorbis_vorbisfile') or
-    get_option('enable_flac_libflac') or
-    get_option('enable_opus')
-  )
-)
 
 mixer_src = files(
   'src/SDL_mixer.c',
@@ -128,7 +127,7 @@ mixer_lib = library('sdl3_mixer',
   mixer_src,
   c_args: feature_args,
   include_directories: 'include',
-  dependencies: [sdl_dep])
+  dependencies: mixer_deps)
 
 sdl3_mixer_dep = declare_dependency(include_directories: 'include',
   link_with: mixer_lib)
