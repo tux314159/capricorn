@@ -1,0 +1,19 @@
+# These are implemented in SDL_mixer itself, not using a third-party library.
+option('enable_aiff', type: 'feature', value: 'enabled', description: 'Enable loading AIFF audio')
+option('enable_wav', type: 'feature', value: 'enabled', description: 'Enable loading WAV audio')
+option('enable_voc', type: 'feature', value: 'enabled', description: 'Enable loading VOC audio')
+option('enable_au', type: 'feature', value: 'enabled', description: 'Enable loading AU audio')
+
+# Decoders that use third-party dependencies, even if they are compiled in, vendored, etc.
+option('enable_flac_libflac', type: 'feature', value: 'enabled', description: 'Enable loading FLAC audio via libFLAC')
+option('enable_flac_drflac', type: 'feature', value: 'enabled', description: 'Enable loading FLAC audio via dr_flac')
+option('enable_gme', type: 'feature', value: 'enabled', description: 'Enable loading GME audio via game-music-emu')
+option('enable_xmp', type: 'feature', value: 'enabled', description: 'Enable loading MOD audio via libxmp')
+option('enable_mp3_drmp3', type: 'feature', value: 'enabled', description: 'Enable loading MP3 audio via dr_mp3')
+option('enable_mp3_mpg123', type: 'feature', value: 'enabled', description: 'Enable loading MP3 audio via libmpg123')
+option('enable_midi_fluidsynth', type: 'feature', value: 'enabled', description: 'Enable FluidSynth MIDI output')
+option('enable_midi_timidity', type: 'feature', value: 'enabled', description: 'Enable timidity MIDI output')
+option('enable_opus', type: 'feature', value: 'enabled', description: 'Enable Opus audio via libopus')
+option('enable_vorbis_stb', type: 'feature', value: 'enabled', description: 'Enable Ogg Vorbis audio via stb_vorbis')
+option('enable_vorbis_libvorbisfile', type: 'feature', value: 'enabled', description: 'Enable Ogg Vorbis audio via libvorbisfile')
+option('enable_wavpack', type: 'feature', value: 'enabled', description: 'Enable WavPack audio')
