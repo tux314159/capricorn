@@ -1,6 +1,6 @@
 project(
   'sdl3',
-  'c',
+  ['c', 'cpp'],
   version: '3.3.4',
   license: 'zlib',
   meson_version: '>=1.6',
@@ -363,3 +363,5 @@ sdl3_dep = declare_dependency(
   include_directories: 'include',
   link_with: sdl_lib,
 )
+
+

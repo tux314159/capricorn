@@ -1,9 +1,7 @@
 sources += files(
-  'SDL_surface_utils.c',
   'SDL_windowsclipboard.c',
   'SDL_windowsevents.c',
   'SDL_windowsframebuffer.c',
-  'SDL_windowsgameinput.c',
   'SDL_windowskeyboard.c',
   'SDL_windowsmessagebox.c',
   'SDL_windowsmodes.c',
@@ -15,4 +13,5 @@ sources += files(
   'SDL_windowsvideo.c',
   'SDL_windowsvulkan.c',
   'SDL_windowswindow.c',
+  'SDL_windowsgameinput.cpp'
 )
