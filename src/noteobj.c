@@ -1,7 +1,8 @@
-#include "noteobj.h"
-#include "game_constants.h"
 #include <SDL3/SDL_rect.h>
 #include <stdlib.h>
+
+#include "game_constants.h"
+#include "noteobj.h"
 
 const int noteobj_ttl = 3000;
 

@@ -1,13 +1,8 @@
-//
-// Created by how-stressful on 06/12/2025.
-//
-
-#include "../include/parser.h"
 #include <SDL3/SDL.h>
-
-#include <ctype.h>
-#include <malloc.h>
 #include <stdio.h>
+#include <stdlib.h>
+
+#include "parser.h"
 
 struct NoteObj
 parseLine(const char *line)
@@ -45,7 +40,7 @@ parseLine(const char *line)
 	case 'h':
 		sscanf(
 			line + 2,
-			"%d,%d,%d,%d,%d,%d\n",
+			"%d,%d,%d,%d,%d\n",
 			&result.targ_time,
 			&result.quadrant,
 			&result.targ_bounces,
