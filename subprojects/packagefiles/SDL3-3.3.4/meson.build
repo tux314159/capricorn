@@ -355,8 +355,10 @@ sdl_lib = library(
   sources,
   include_directories: ['include', 'src'],
   c_args: extra_args,
+  cpp_args: extra_args,
   dependencies: sdl_deps,
   install: true,
+  link_language: 'c',
 )
 
 sdl3_dep = declare_dependency(
