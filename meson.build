@@ -18,7 +18,7 @@ sdl3_dep = dependency('sdl3', version: '>=3.3.3')
 sdl3_image_dep = dependency('sdl3_image')
 sdl3_mixer_dep = dependency('sdl3_mixer')
 
-executable('main', ['src/main.c', 'src/appstate.c'],
+executable('main', ['src/main.c', 'src/appstate.c', 'src/update.c', 'src/event_handler.c'],
   include_directories: [incdir],
   dependencies: [sdl3_dep, sdl3_image_dep, sdl3_mixer_dep]
 )

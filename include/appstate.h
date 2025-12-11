@@ -3,6 +3,8 @@
 
 #include <SDL3/SDL_render.h>
 
+static int current_sine_sample = 0;
+
 struct AllSprites {
 	SDL_Texture *obj_primary;
 	SDL_Texture *obj_secondary;

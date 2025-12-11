@@ -1,17 +1,47 @@
-#include <stdio.h>
-#define SDL_MAIN_USE_CALLBACKS 1
 #include <SDL3/SDL.h>
-#include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
+#include <SDL3_mixer/SDL_mixer.h>
 #include <stdlib.h>
 
 #include "appstate.h"
+#include "update.h"
+#include "event_handler.h"
 
-static int current_sine_sample = 0;
+SDL_AppResult
+init(void **st_, int argc, char *argv[]);
+
+void
+quit(void *st, SDL_AppResult result);
+
+int
+main(int argc, char *argv[])
+{
+	void *gamestate;
+	init(&gamestate, argc, argv);
+
+	SDL_AppResult result = SDL_APP_CONTINUE;
+	while (result == SDL_APP_CONTINUE) {
+		SDL_Event event;
+		while (SDL_PollEvent(&event)) {
+			result = handleEvent(gamestate, &event);
+
+			if (result != SDL_APP_CONTINUE) {
+				goto terminate;
+			}
+		}
+
+		result = update(gamestate);
+	}
+
+terminate:
+	quit(gamestate, result);
+
+	return 0;
+}
 
 /* This function runs once at startup. */
 SDL_AppResult
-SDL_AppInit(void **st_, int argc, char *argv[])
+init(void **st_, int argc, char *argv[])
 {
 	SDL_Window *window = NULL;
 	SDL_Renderer *renderer = NULL;
@@ -22,6 +52,11 @@ SDL_AppInit(void **st_, int argc, char *argv[])
 
 	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {
 		SDL_Log("Couldn't initialize SDL: %s", SDL_GetError());
+		return SDL_APP_FAILURE;
+	}
+
+	if (!MIX_Init()) {
+		SDL_Log("Couldn't initialise SDL: %s", SDL_GetError());
 		return SDL_APP_FAILURE;
 	}
 
@@ -79,59 +114,11 @@ SDL_AppInit(void **st_, int argc, char *argv[])
 	return SDL_APP_CONTINUE;
 }
 
-/* This function runs when a new event (mouse input, keypresses, etc) occurs. */
-SDL_AppResult
-SDL_AppEvent(void *st, SDL_Event *event)
-{
-	if (event->type == SDL_EVENT_QUIT) {
-		return SDL_APP_SUCCESS; /* end the program, reporting success to the OS.
-		                         */
-	}
-	return SDL_APP_CONTINUE; /* carry on with the program! */
-}
-
-/* This function runs once per frame, and is the heart of the program. */
-SDL_AppResult
-SDL_AppIterate(void *st_)
-{
-	struct Appstate *st = st_;
-	/* see if we need to feed the audio stream more data yet.
-	   We're being lazy here, but if there's less than half a second queued,
-	   generate more. A sine wave is unchanging audio--easy to stream--but for
-	   video games, you'll want to generate significantly _less_ audio ahead of
-	   time! */
-	const int minimum_audio = (8000 * sizeof(float)) /
-		2; /* 8000 float samples per second. Half of that. */
-	if (SDL_GetAudioStreamQueued(st->audio_stream) < minimum_audio) {
-		static float samples[512]; /* this will feed 512 samples each frame
-		                              until we get to our maximum. */
-		/* generate a 440Hz pure tone */
-		for (size_t i = 0; i < SDL_arraysize(samples); i++) {
-			const int freq = 440;
-			const float phase = current_sine_sample * freq / 8000.0f;
-			samples[i] = SDL_sinf(phase * 2 * SDL_PI_F);
-			current_sine_sample++;
-		}
-
-		/* wrsting around to avoid floating-point errors */
-		current_sine_sample %= 8000;
-
-		/* feed the new data to the stream. It will queue at the end, and
-		 * trickle out as the hardware needs more data. */
-		SDL_PutAudioStreamData(st->audio_stream, samples, sizeof(samples));
-	}
-
-	/* we're not doing anything with the renderer, so just blank it out. */
-	SDL_RenderClear(st->renderer);
-	/* TODO: judgement areas, 4+2 */
-	SDL_RenderPresent(st->renderer);
-
-	return SDL_APP_CONTINUE; /* carry on with the program! */
-}
-
 /* This function runs once at shutdown. */
 void
-SDL_AppQuit(void *st, SDL_AppResult result)
+quit(void *st, SDL_AppResult result)
 {
-	/* SDL will clean up the window/renderer for us. */
+	/* The OS cleans everything else up for us. */
+	SDL_Quit();
+	MIX_Quit();
 }
