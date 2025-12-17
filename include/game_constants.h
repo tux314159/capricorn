@@ -4,4 +4,6 @@
 #define GAME_AREA_W 640
 #define GAME_AREA_H 640
 
+#define GAME_TARGET_FPS 60
+
 #endif

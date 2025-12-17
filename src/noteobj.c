@@ -4,62 +4,72 @@
 #include "game_constants.h"
 #include "noteobj.h"
 
-const int noteobj_ttl = 3000;
-
 /* First four lanes are primary, last four are secondary  */
 const SDL_Point judgement_pos[] = {
-	{128, 580},
-	{256, 580},
-	{384, 580},
-	{512, 580},
-	{32, 500},
-	{64, 500},
-	{576, 500},
-	{608, 500},
+	{120, 580},
+	{200, 580},
+	{280, 580},
+	{360, 580},
+	{440, 580},
+	{520, 580},
+	{40, 500},
+	{600, 500},
 };
 
-/* X-coord MUST be in the center for the math to work! */
 const SDL_Point primary_source_pos = {320, 120};
 
 void
-noteobj_init(struct NoteObj *obj)
+noteobj_init(struct NoteObjRepr *obj)
 {
 	obj->type = NOTEOBJ_PRIMARY;
 	obj->quadrant = 0;
-	obj->targ_bounces = 0;
+	obj->n_bounces = 0;
 	obj->targ_time = 0;
 	obj->targ_lane = 0;
 }
 
-#define FROM_RAD(theta) ((theta) * 3600.0 / (2 * SDL_PI_D))
-
 void
-noteobj_to_calc(struct NoteObj *obj, struct NoteObjCalc *out)
+noteobj_prepare(struct NoteObjRepr *obj, struct NoteObjCalc *out)
 {
+	bool right = obj->quadrant == 1 || obj->quadrant == 2;
+	bool down = obj->quadrant == 2 || obj->quadrant == 3;
+
 	int src_x = primary_source_pos.x;
 	int src_y = primary_source_pos.y;
 	int targ_x = judgement_pos[obj->targ_lane].x;
 	int targ_y = judgement_pos[obj->targ_lane].y;
 
-	int dist_x = abs(src_x - targ_x);
-	int dist_y = obj->quadrant == 0 || obj->quadrant == 1 ? targ_y - src_y
-														  : targ_y + src_y;
-	/* Projected triangle of path */
-	/* HELP: DOESN'T WORK if object goes up */
-	int proj_b = obj->targ_bounces * GAME_AREA_W +
-		(obj->targ_bounces % 2 == 0 ? dist_x : -dist_x);
-	int proj_h = dist_y;
-
-	int angle = FROM_RAD(SDL_acos((double)proj_h / (double)proj_b));
-	int speed_x = proj_b / noteobj_ttl;
-	int speed_y = proj_h / noteobj_ttl;
-
-	out->type = obj->type;
-	switch (obj->quadrant) {
-	case 0: /* top-left */
+	int dist_x = 0;
+	if (obj->n_bounces == 0) {
+		dist_x = abs(targ_x - src_x);
+	} else {
+		bool n_bounces_odd = obj->n_bounces % 2;
+		/* Distance to first bounce off the wall + last bounce to target. */
+		if (right)
+			dist_x = (GAME_AREA_W - src_x) +
+				(n_bounces_odd ? GAME_AREA_W - targ_x : targ_x) -
+				(2 * NOTEOBJ_RADIUS);
+		else
+			dist_x = src_x + /**/
+				(n_bounces_odd ? targ_x : GAME_AREA_W - targ_x) -
+				(2 * NOTEOBJ_RADIUS);
+		/* Then the rest of the bounces. */
+		if (obj->n_bounces > 1)
+			dist_x += (obj->n_bounces - 1) * (GAME_AREA_W - 2 * NOTEOBJ_RADIUS);
 	}
 
-	/* HELP: realised you have to consider size of object... */
+	int dist_y = 0;
+	if (down)
+		dist_y = targ_y - src_y;
+	else
+		dist_y = targ_y + src_y - 2 * NOTEOBJ_RADIUS;
 
-	out->angle = angle;
+	double spd_x = 1000.0 * dist_x / (NOTEOBJ_TTL * GAME_TARGET_FPS);
+	double spd_y = 1000.0 * dist_y / (NOTEOBJ_TTL * GAME_TARGET_FPS);
+
+	out->type = obj->type;
+	out->vel_x = (right ? 1 : -1) * spd_x;
+	out->vel_y = (down ? 1 : -1) * spd_y;
+	out->targ_time = obj->targ_time;
+	out->targ_lane = obj->targ_lane;
 }
