@@ -1,6 +1,5 @@
 #include <SDL3/SDL_rect.h>
 #include <math.h>
-#include <stdio.h>
 #include <stdlib.h>
 
 #include "appstate.h"
@@ -20,23 +19,10 @@ const SDL_Point judgement_pos[] = {
 
 const SDL_Point primary_source_pos = {320, 120};
 
-void
-noteobj_init(struct NoteObjRepr *note)
+struct NoteObj *
+noteobj_prepare(struct NoteObjRepr *from, const struct Config *config)
 {
-	note->type = NOTEOBJ_PRIMARY;
-	note->quadrant = 0;
-	note->n_bounces = 0;
-	note->targ_time = 0;
-	note->targ_lane = 0;
-}
-
-void
-noteobj_prepare(
-	struct NoteObj *out,
-	struct NoteObjRepr *from,
-	const struct Config *config
-)
-{
+	struct NoteObj *res = malloc(sizeof(*res));
 	bool right = from->quadrant == 1 || from->quadrant == 2;
 	bool down = from->quadrant == 2 || from->quadrant == 3;
 
@@ -74,18 +60,20 @@ noteobj_prepare(
 	double spd_x = 1000.0 * dist_x / (config->noteobj_ttl * config->target_fps);
 	double spd_y = 1000.0 * dist_y / (config->noteobj_ttl * config->target_fps);
 
-	out->type = from->type;
-	out->pos_x = config->note_spawn.x;
-	out->pos_y = config->note_spawn.y;
-	out->vel_x = (right ? 1 : -1) * spd_x;
-	out->vel_y = (down ? 1 : -1) * spd_y;
-	out->targ_time = from->targ_time;
-	out->targ_lane = from->targ_lane;
+	res->type = from->type;
+	res->pos_x = config->note_spawn.x;
+	res->pos_y = config->note_spawn.y;
+	res->vel_x = (right ? 1 : -1) * spd_x;
+	res->vel_y = (down ? 1 : -1) * spd_y;
+	res->targ_time = from->targ_time;
+	res->targ_lane = from->targ_lane;
+
+	return res;
 }
 
 /* Implementing RenderObj. */
 
-#define cmp(a, b) (fabs((a) - (b)) < 3)
+#define cmp(a, b) (fabs((a) - (b)) < 3.5) /* idk man */
 
 void
 noteobj_tick(void **note_, struct Appstate *st, RODestroy destroy_cb)
@@ -93,8 +81,10 @@ noteobj_tick(void **note_, struct Appstate *st, RODestroy destroy_cb)
 	struct NoteObj *note = *note_;
 
 	if (cmp(note->pos_x, st->config.judgement_pos[note->targ_lane].x) &&
-	    cmp(note->pos_y, st->config.judgement_pos[note->targ_lane].y))
+	    cmp(note->pos_y, st->config.judgement_pos[note->targ_lane].y)) {
+		free(note);
 		destroy_cb(note_);
+	}
 
 	if (note->pos_x <= st->config.noteobj_radius ||
 	    note->pos_x >= st->config.game_area_w - st->config.noteobj_radius)

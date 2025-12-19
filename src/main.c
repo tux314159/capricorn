@@ -87,12 +87,11 @@ main(int argc, char *argv[])
 		.targ_lane = 2
 	};
 
-	struct NoteObj out;
-	noteobj_prepare(&out, &note, &appstate.config);
+	struct NoteObj *out = noteobj_prepare(&note, &appstate.config);
 	renderctx_add(
 		&appstate.render_ctx,
 		RENDEROBJ_NOTE,
-		&out,
+		out,
 		&noteobj_tick,
 		&noteobj_render
 	);

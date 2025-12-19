@@ -31,12 +31,8 @@ struct NoteObj {
 	int targ_lane;
 };
 
-void
-noteobj_prepare(
-	struct NoteObj *out,
-	struct NoteObjRepr *from,
-	const struct Config *config
-);
+struct NoteObj *
+noteobj_prepare(struct NoteObjRepr *from, const struct Config *config);
 
 void
 noteobj_tick(void **note_, struct Appstate *st, RODestroy destroy_cb);
