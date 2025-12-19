@@ -1,11 +1,9 @@
 #ifndef INCLUDE_NOTEOBJ_H
 #define INCLUDE_NOTEOBJ_H
 
-/* Time from spawn to judgement, in milliseconds. */
-#define NOTEOBJ_TTL 2800
-
-/* Radius of note. */
-#define NOTEOBJ_RADIUS 15
+#include "appstate.h"
+#include "config.h"
+#include "render.h"
 
 enum NoteObjType {
 	NOTEOBJ_PRIMARY = 1,
@@ -17,15 +15,6 @@ struct NoteObjRepr {
 	enum NoteObjType type;
 	int quadrant;  /* 0 is top left, proceed clockwise */
 	int n_bounces; /* only off the side! */
-	int targ_time;
-	int targ_lane;
-};
-
-/* Calculated data of a note, used to draw the note later on. */
-struct NoteObjCalc {
-	enum NoteObjType type;
-	double vel_x;
-	double vel_y;
 	int targ_time;
 	int targ_lane;
 };
@@ -43,6 +32,16 @@ struct NoteObj {
 };
 
 void
-noteobj_prepare(struct NoteObjRepr *obj, struct NoteObjCalc *out);
+noteobj_prepare(
+	struct NoteObj *out,
+	struct NoteObjRepr *from,
+	const struct Config *config
+);
+
+void
+noteobj_tick(void **note_, struct Appstate *st, RODestroy destroy_cb);
+
+int
+noteobj_render(void **note_, struct Appstate *st);
 
 #endif

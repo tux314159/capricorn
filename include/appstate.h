@@ -1,8 +1,10 @@
 #ifndef INCLUDE_APPSTATE_H
 #define INCLUDE_APPSTATE_H
 
-#include "noteobj.h"
 #include <SDL3/SDL_render.h>
+
+#include "config.h"
+#include "render.h"
 
 struct AllSprites {
 	SDL_Texture *obj_primary;
@@ -16,19 +18,16 @@ struct AppstateInternal {
 };
 
 struct Appstate {
-	SDL_Window *window;
-	SDL_Renderer *renderer;
+	struct AppstateInternal _p;
+
+	struct Config config;
 	uint64_t tick;
 
+	SDL_Window *sdl_window;
+	SDL_Renderer *sdl_renderer;
+	struct RenderCtx render_ctx;
+
 	struct AllSprites sprites;
-
-	double x, y;
-	struct NoteObjCalc note;
-
-	struct AppstateInternal _p;
 };
-
-void
-appstate_init(struct Appstate *appstate);
 
 #endif

@@ -1,7 +1,9 @@
 #include <SDL3/SDL_rect.h>
+#include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 
-#include "game_constants.h"
+#include "appstate.h"
 #include "noteobj.h"
 
 /* First four lanes are primary, last four are secondary  */
@@ -19,57 +21,110 @@ const SDL_Point judgement_pos[] = {
 const SDL_Point primary_source_pos = {320, 120};
 
 void
-noteobj_init(struct NoteObjRepr *obj)
+noteobj_init(struct NoteObjRepr *note)
 {
-	obj->type = NOTEOBJ_PRIMARY;
-	obj->quadrant = 0;
-	obj->n_bounces = 0;
-	obj->targ_time = 0;
-	obj->targ_lane = 0;
+	note->type = NOTEOBJ_PRIMARY;
+	note->quadrant = 0;
+	note->n_bounces = 0;
+	note->targ_time = 0;
+	note->targ_lane = 0;
 }
 
 void
-noteobj_prepare(struct NoteObjRepr *obj, struct NoteObjCalc *out)
+noteobj_prepare(
+	struct NoteObj *out,
+	struct NoteObjRepr *from,
+	const struct Config *config
+)
 {
-	bool right = obj->quadrant == 1 || obj->quadrant == 2;
-	bool down = obj->quadrant == 2 || obj->quadrant == 3;
+	bool right = from->quadrant == 1 || from->quadrant == 2;
+	bool down = from->quadrant == 2 || from->quadrant == 3;
 
 	int src_x = primary_source_pos.x;
 	int src_y = primary_source_pos.y;
-	int targ_x = judgement_pos[obj->targ_lane].x;
-	int targ_y = judgement_pos[obj->targ_lane].y;
+	int targ_x = judgement_pos[from->targ_lane].x;
+	int targ_y = judgement_pos[from->targ_lane].y;
 
 	int dist_x = 0;
-	if (obj->n_bounces == 0) {
+	if (from->n_bounces == 0) {
 		dist_x = abs(targ_x - src_x);
 	} else {
-		bool n_bounces_odd = obj->n_bounces % 2;
+		bool n_bounces_odd = from->n_bounces % 2;
 		/* Distance to first bounce off the wall + last bounce to target. */
 		if (right)
-			dist_x = (GAME_AREA_W - src_x) +
-				(n_bounces_odd ? GAME_AREA_W - targ_x : targ_x) -
-				(2 * NOTEOBJ_RADIUS);
+			dist_x = (config->game_area_w - src_x) +
+				(n_bounces_odd ? config->game_area_w - targ_x : targ_x) -
+				(2 * config->noteobj_radius);
 		else
 			dist_x = src_x + /**/
-				(n_bounces_odd ? targ_x : GAME_AREA_W - targ_x) -
-				(2 * NOTEOBJ_RADIUS);
+				(n_bounces_odd ? targ_x : config->game_area_w - targ_x) -
+				(2 * config->noteobj_radius);
 		/* Then the rest of the bounces. */
-		if (obj->n_bounces > 1)
-			dist_x += (obj->n_bounces - 1) * (GAME_AREA_W - 2 * NOTEOBJ_RADIUS);
+		if (from->n_bounces > 1)
+			dist_x += (from->n_bounces - 1) *
+				(config->game_area_w - 2 * config->noteobj_radius);
 	}
 
 	int dist_y = 0;
 	if (down)
 		dist_y = targ_y - src_y;
 	else
-		dist_y = targ_y + src_y - 2 * NOTEOBJ_RADIUS;
+		dist_y = targ_y + src_y - 2 * config->noteobj_radius;
 
-	double spd_x = 1000.0 * dist_x / (NOTEOBJ_TTL * GAME_TARGET_FPS);
-	double spd_y = 1000.0 * dist_y / (NOTEOBJ_TTL * GAME_TARGET_FPS);
+	double spd_x = 1000.0 * dist_x / (config->noteobj_ttl * config->target_fps);
+	double spd_y = 1000.0 * dist_y / (config->noteobj_ttl * config->target_fps);
 
-	out->type = obj->type;
+	out->type = from->type;
+	out->pos_x = config->note_spawn.x;
+	out->pos_y = config->note_spawn.y;
 	out->vel_x = (right ? 1 : -1) * spd_x;
 	out->vel_y = (down ? 1 : -1) * spd_y;
-	out->targ_time = obj->targ_time;
-	out->targ_lane = obj->targ_lane;
+	out->targ_time = from->targ_time;
+	out->targ_lane = from->targ_lane;
+}
+
+/* Implementing RenderObj. */
+
+#define cmp(a, b) (fabs((a) - (b)) < 3)
+
+void
+noteobj_tick(void **note_, struct Appstate *st, RODestroy destroy_cb)
+{
+	struct NoteObj *note = *note_;
+
+	if (cmp(note->pos_x, st->config.judgement_pos[note->targ_lane].x) &&
+	    cmp(note->pos_y, st->config.judgement_pos[note->targ_lane].y))
+		destroy_cb(note_);
+
+	if (note->pos_x <= st->config.noteobj_radius ||
+	    note->pos_x >= st->config.game_area_w - st->config.noteobj_radius)
+		note->vel_x = -note->vel_x;
+	if (note->pos_y <= st->config.noteobj_radius)
+		note->vel_y = -note->vel_y;
+	note->pos_x += note->vel_x;
+	note->pos_y += note->vel_y;
+}
+
+int
+noteobj_render(void **note_, struct Appstate *st)
+{
+	struct NoteObj *note = *note_;
+	SDL_FRect rect = {
+		.x = note->pos_x - st->config.noteobj_radius,
+		.y = note->pos_y - st->config.noteobj_radius,
+		.w = 2 * st->config.noteobj_radius,
+		.h = 2 * st->config.noteobj_radius
+	};
+	SDL_Texture *sprite;
+	switch (note->type) {
+	case NOTEOBJ_PRIMARY:
+		sprite = st->sprites.obj_primary;
+		break;
+	case NOTEOBJ_SECONDARY:
+		sprite = st->sprites.obj_secondary;
+		break;
+	}
+	SDL_RenderTexture(st->sdl_renderer, sprite, NULL, &rect);
+
+	return 0;
 }

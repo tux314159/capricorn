@@ -5,9 +5,13 @@ project('capricorn', 'c',
 cc = meson.get_compiler('c')
 add_project_arguments(
   cc.get_supported_arguments([
+    '-Wall',
+    '-Wextra',
+    '-Wpedantic',
     '-Wno-parentheses',
     '-Wno-unused-parameter',
     '-Wno-type-limits',
+    '-Wmissing-field-initializers',
   ]),
   language: 'c'
 )
@@ -18,7 +22,7 @@ sdl3_dep = dependency('sdl3', version: '>=3.3.3')
 sdl3_image_dep = dependency('sdl3_image')
 sdl3_mixer_dep = dependency('sdl3_mixer')
 
-executable('main', ['src/main.c', 'src/appstate.c', 'src/event_handler.c', 'src/noteobj.c'],
+executable('main', ['src/main.c', 'src/event_handler.c', 'src/render.c', 'src/noteobj.c'],
   include_directories: [incdir],
   dependencies: [sdl3_dep, sdl3_image_dep, sdl3_mixer_dep]
 )

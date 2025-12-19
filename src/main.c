@@ -2,11 +2,9 @@
 #include <SDL3_image/SDL_image.h>
 #include <SDL3_mixer/SDL_mixer.h>
 #include <stdio.h>
-#include <stdlib.h>
 
 #include "appstate.h"
 #include "event_handler.h"
-#include "game_constants.h"
 #include "noteobj.h"
 
 int
@@ -22,7 +20,7 @@ main(int argc, char *argv[])
 	SDL_Window *window = NULL;
 	SDL_Renderer *renderer = NULL;
 
-	SDL_SetAppMetadata("Rhythm game", "v0.0.1", "");
+	SDL_SetAppMetadata("Capricorn", "v0.0.1", "");
 
 	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {
 		SDL_Log("Couldn't initialize SDL: %s", SDL_GetError());
@@ -53,9 +51,29 @@ main(int argc, char *argv[])
 	);
 
 	/* Set up appstate */
-	appstate_init(&appstate);
-	appstate.window = window;
-	appstate.renderer = renderer;
+	appstate._p.last_tick_time = SDL_GetTicksNS();
+	appstate._p.total_delay = 0;
+	appstate.config = (struct Config){.game_area_h = 640,
+	                                  .game_area_w = 640,
+	                                  .target_fps = 60,
+	                                  .noteobj_radius = 15,
+	                                  .noteobj_ttl = 2800,
+	                                  .judgement_pos =
+	                                      {
+											  {120, 580},
+											  {200, 580},
+											  {280, 580},
+											  {360, 580},
+											  {440, 580},
+											  {520, 580},
+											  {40, 500},
+											  {600, 500},
+										  },
+	                                  .note_spawn = {320, 120}};
+	appstate.tick = 0;
+	appstate.sdl_window = window;
+	appstate.sdl_renderer = renderer;
+	renderctx_init(&appstate.render_ctx);
 	appstate.sprites.obj_primary =
 		IMG_LoadTexture(renderer, "assets/obj_hit.png");
 	appstate.sprites.obj_secondary =
@@ -69,11 +87,15 @@ main(int argc, char *argv[])
 		.targ_lane = 2
 	};
 
-	struct NoteObjCalc out;
-	noteobj_prepare(&note, &out);
-	appstate.note = out;
-	appstate.x = 320;
-	appstate.y = 120;
+	struct NoteObj out;
+	noteobj_prepare(&out, &note, &appstate.config);
+	renderctx_add(
+		&appstate.render_ctx,
+		RENDEROBJ_NOTE,
+		&out,
+		&noteobj_tick,
+		&noteobj_render
+	);
 
 	int result = 0;
 	while (!result) {
@@ -85,7 +107,7 @@ main(int argc, char *argv[])
 				goto terminate;
 		}
 
-		SDL_Delay(26); /* artificial delay */
+		// SDL_Delay(26); /* artificial delay */
 		do {
 			result = update(&appstate);
 		} while (ensure_framerate(&appstate));
@@ -102,7 +124,7 @@ int
 ensure_framerate(struct Appstate *st)
 {
 	int deltat = SDL_GetTicksNS() - st->_p.last_tick_time;
-	double nspf = 1000000000.0 / GAME_TARGET_FPS;
+	double nspf = 1000000000.0 / st->config.target_fps;
 	st->tick++;
 
 	if (st->_p.total_delay > nspf) {
@@ -123,44 +145,26 @@ ensure_framerate(struct Appstate *st)
 void
 draw_at(struct Appstate *st, double x, double y)
 {
-	SDL_FRect rect = {
-		.x = x - NOTEOBJ_RADIUS,
-		.y = y - NOTEOBJ_RADIUS,
-		.w = 2 * NOTEOBJ_RADIUS,
-		.h = 2 * NOTEOBJ_RADIUS
-	};
-	SDL_RenderTexture(st->renderer, st->sprites.obj_primary, NULL, &rect);
+	SDL_FRect rect = {.x = x - 15, .y = y - 15, .w = 2 * 15, .h = 2 * 15};
+	SDL_RenderTexture(st->sdl_renderer, st->sprites.obj_secondary, NULL, &rect);
 }
 
 int
 update(struct Appstate *st)
 {
-	SDL_SetRenderDrawColor(st->renderer, 69, 42, 128, 255);
-	SDL_RenderClear(st->renderer);
+	SDL_SetRenderDrawColor(st->sdl_renderer, 69, 42, 128, 255);
+	SDL_RenderClear(st->sdl_renderer);
 
-	const SDL_Point judgement_pos[] = {
-		{120, 580},
-		{200, 580},
-		{280, 580},
-		{360, 580},
-		{440, 580},
-		{520, 580},
-		{40, 500},
-		{600, 500},
-	};
 	for (int i = 0; i < 8; i++) {
-		draw_at(st, judgement_pos[i].x, judgement_pos[i].y);
+		draw_at(
+			st,
+			st->config.judgement_pos[i].x,
+			st->config.judgement_pos[i].y
+		);
 	}
-
-	/* TODO: judgement areas, 6+2 */
-	draw_at(st, st->x, st->y);
-	if (st->x <= 15 || st->x >= GAME_AREA_W - 15)
-		st->note.vel_x = -st->note.vel_x;
-	if (st->y <= 15)
-		st->note.vel_y = -st->note.vel_y;
-	st->x += st->note.vel_x;
-	st->y += st->note.vel_y;
-	SDL_RenderPresent(st->renderer);
+	renderctx_tick(&st->render_ctx, st);
+	renderctx_render(&st->render_ctx, st);
+	SDL_RenderPresent(st->sdl_renderer);
 
 	return 0;
 }
