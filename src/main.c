@@ -56,16 +56,16 @@ main(int argc, char *argv[])
 		}
 	}
 
-	const SDL_DisplayMode *dispMode = NULL;
-	dispMode = SDL_GetDesktopDisplayMode(dispId);
-	if (dispMode == NULL) {
+	appstate.display_mode = NULL;
+	appstate.display_mode = SDL_GetDesktopDisplayMode(dispId);
+	if (appstate.display_mode == NULL) {
 		SDL_Log("Unable to get display mode: %s", SDL_GetError());
 	}
 
 	if (!SDL_CreateWindowAndRenderer(
-				PROJECT_NAME,
-			dispMode->w,
-			dispMode->h,
+			PROJECT_NAME,
+			appstate.display_mode->w,
+			appstate.display_mode->h,
 			SDL_WINDOW_BORDERLESS,
 			&window,
 			&renderer
@@ -172,9 +172,14 @@ ensure_framerate(struct Appstate *st)
 }
 
 void
-draw_at(struct Appstate *st, double x, double y)
+draw_at(struct Appstate *st, double x, double y, double scale_factor)
 {
-	SDL_FRect rect = {.x = x - 15, .y = y - 15, .w = 2 * 15, .h = 2 * 15};
+	SDL_FRect rect = {
+		.x = x - 15 * scale_factor,
+		.y = y - 15 * scale_factor,
+		.w = 2 * 15 * scale_factor,
+		.h = 2 * 15 * scale_factor
+	};
 	SDL_RenderTexture(st->sdl_renderer, st->sprites.obj_secondary, NULL, &rect);
 }
 
@@ -183,12 +188,17 @@ update(struct Appstate *st)
 {
 	SDL_SetRenderDrawColor(st->sdl_renderer, 69, 42, 128, 255);
 	SDL_RenderClear(st->sdl_renderer);
+	double scale_factor = st->display_mode->h / 640;
 
+	// TODO correct x value
+	// This is so that we're left with a square portion in the middle of the
+	// screen.
 	for (int i = 0; i < 8; i++) {
 		draw_at(
 			st,
-			st->config.judgement_pos[i].x,
-			st->config.judgement_pos[i].y
+			st->config.judgement_pos[i].x * scale_factor,
+			st->config.judgement_pos[i].y * scale_factor,
+			scale_factor
 		);
 	}
 	renderctx_tick(&st->render_ctx, st);

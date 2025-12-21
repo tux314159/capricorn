@@ -28,6 +28,7 @@ struct Appstate {
 	struct RenderCtx render_ctx;
 
 	struct AllSprites sprites;
+	const SDL_DisplayMode *display_mode;
 };
 
 #endif
