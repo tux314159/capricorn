@@ -20,7 +20,7 @@ main(int argc, char *argv[])
 	SDL_Window *window = NULL;
 	SDL_Renderer *renderer = NULL;
 
-	SDL_SetAppMetadata("Capricorn", "v0.0.1", "");
+	SDL_SetAppMetadata(PROJECT_NAME, PROJECT_VERSION, "");
 
 	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {
 		SDL_Log("Couldn't initialize SDL: %s", SDL_GetError());
@@ -32,11 +32,41 @@ main(int argc, char *argv[])
 		return SDL_APP_FAILURE;
 	}
 
+	SDL_DisplayID dispId = 0;
+	{
+		SDL_DisplayID *displays = NULL;
+		int count;
+		displays = SDL_GetDisplays(&count);
+		if (count == 1) {
+			dispId = *displays;
+		} else if (count == 0) {
+			SDL_Log(
+				"No display connected.\n"
+				"We highly recommend having a display so you can see the notes."
+			);
+			return SDL_APP_FAILURE;
+		} else {
+			// TODO: This
+			SDL_Log(
+				"Number of displays: %d;\n"
+				"Multi-display handling has not been implemented.",
+				count
+			);
+			return SDL_APP_FAILURE;
+		}
+	}
+
+	const SDL_DisplayMode *dispMode = NULL;
+	dispMode = SDL_GetDesktopDisplayMode(dispId);
+	if (dispMode == NULL) {
+		SDL_Log("Unable to get display mode: %s", SDL_GetError());
+	}
+
 	if (!SDL_CreateWindowAndRenderer(
-			"game",
-			640,
-			640,
-			SDL_WINDOW_RESIZABLE,
+				PROJECT_NAME,
+			dispMode->w,
+			dispMode->h,
+			SDL_WINDOW_BORDERLESS,
 			&window,
 			&renderer
 		)) {
