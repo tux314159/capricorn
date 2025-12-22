@@ -29,6 +29,7 @@ struct Appstate {
 
 	struct AllSprites sprites;
 	const SDL_DisplayMode *display_mode;
+	SDL_FRect window_size;
 };
 
 #endif

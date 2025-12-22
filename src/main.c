@@ -62,11 +62,16 @@ main(int argc, char *argv[])
 		SDL_Log("Unable to get display mode: %s", SDL_GetError());
 	}
 
+	appstate.window_size = (SDL_FRect){.x = 0,
+	                                   .y = 0,
+	                                   .w = appstate.display_mode->w / 2,
+	                                   .h = appstate.display_mode->h / 2};
+
 	if (!SDL_CreateWindowAndRenderer(
 			PROJECT_NAME,
-			appstate.display_mode->w,
-			appstate.display_mode->h,
-			SDL_WINDOW_BORDERLESS,
+			appstate.window_size.w,
+			appstate.window_size.h,
+			SDL_WINDOW_RESIZABLE,
 			&window,
 			&renderer
 		)) {
@@ -174,30 +179,28 @@ ensure_framerate(struct Appstate *st)
 void
 draw_at(struct Appstate *st, double x, double y, double scale_factor)
 {
-	SDL_FRect rect = {
-		.x = x - 15 * scale_factor,
-		.y = y - 15 * scale_factor,
-		.w = 2 * 15 * scale_factor,
-		.h = 2 * 15 * scale_factor
-	};
+	SDL_FRect rect = {.x = x - 15, .y = y - 15, .w = 2 * 15, .h = 2 * 15};
 	SDL_RenderTexture(st->sdl_renderer, st->sprites.obj_secondary, NULL, &rect);
 }
 
 int
 update(struct Appstate *st)
 {
-	SDL_SetRenderDrawColor(st->sdl_renderer, 69, 42, 128, 255);
-	SDL_RenderClear(st->sdl_renderer);
-	double scale_factor = st->display_mode->h / 640;
+	const double scale_factor = st->window_size.h / 640;
 
-	// TODO correct x value
-	// This is so that we're left with a square portion in the middle of the
-	// screen.
+	SDL_SetRenderDrawColor(st->sdl_renderer, 69, 42, 128, 255);
+
+	const SDL_FRect playfield = {.h = 640, .w = 640, .x = 0, .y = 0};
+
+	SDL_RenderFillRect(st->sdl_renderer, &playfield);
+
+	// X value of draw_at is already corrected by
+	// SDL_LOGICAL_PRESENTATION_LETTERBOX
 	for (int i = 0; i < 8; i++) {
 		draw_at(
 			st,
-			st->config.judgement_pos[i].x * scale_factor,
-			st->config.judgement_pos[i].y * scale_factor,
+			st->config.judgement_pos[i].x,
+			st->config.judgement_pos[i].y,
 			scale_factor
 		);
 	}
