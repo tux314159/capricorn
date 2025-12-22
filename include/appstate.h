@@ -4,7 +4,7 @@
 #include <SDL3/SDL_render.h>
 
 #include "config.h"
-#include "render.h"
+#include "controller.h"
 
 struct AllSprites {
 	SDL_Texture *obj_primary;
@@ -25,7 +25,7 @@ struct Appstate {
 
 	SDL_Window *sdl_window;
 	SDL_Renderer *sdl_renderer;
-	struct RenderCtx render_ctx;
+	struct Controller render_ctx;
 
 	struct AllSprites sprites;
 	const SDL_DisplayMode *display_mode;

@@ -3,7 +3,7 @@
 
 #include "appstate.h"
 #include "config.h"
-#include "render.h"
+#include "controller.h"
 
 enum NoteObjType {
 	NOTEOBJ_PRIMARY = 1,
@@ -35,7 +35,7 @@ struct NoteObj *
 noteobj_prepare(struct NoteObjRepr *from, const struct Config *config);
 
 void
-noteobj_tick(void **note_, struct Appstate *st, RODestroy destroy_cb);
+noteobj_tick(void **note_, struct Appstate *st, ObjDestroy destroy_cb);
 
 int
 noteobj_render(void **note_, struct Appstate *st);

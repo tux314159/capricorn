@@ -26,7 +26,7 @@ sdl3_mixer_dep = dependency('sdl3_mixer')
 add_project_arguments('-DPROJECT_NAME="capricorn"', language:'c')
 add_project_arguments('-DPROJECT_VERSION="v0.0.1"', language:'c')
 
-executable('main', ['src/main.c', 'src/event_handler.c', 'src/render.c', 'src/noteobj.c'],
+executable('main', ['src/main.c', 'src/event_handler.c', 'src/controller.c', 'src/objects/noteobj.c'],
   include_directories: [incdir],
   dependencies: [sdl3_dep, sdl3_image_dep, sdl3_mixer_dep]
 )

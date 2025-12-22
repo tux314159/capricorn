@@ -3,21 +3,7 @@
 #include <stdlib.h>
 
 #include "appstate.h"
-#include "noteobj.h"
-
-/* First four lanes are primary, last four are secondary  */
-const SDL_Point judgement_pos[] = {
-	{120, 580},
-	{200, 580},
-	{280, 580},
-	{360, 580},
-	{440, 580},
-	{520, 580},
-	{40, 500},
-	{600, 500},
-};
-
-const SDL_Point primary_source_pos = {320, 120};
+#include "objects/noteobj.h"
 
 struct NoteObj *
 noteobj_prepare(struct NoteObjRepr *from, const struct Config *config)
@@ -26,10 +12,10 @@ noteobj_prepare(struct NoteObjRepr *from, const struct Config *config)
 	bool right = from->quadrant == 1 || from->quadrant == 2;
 	bool down = from->quadrant == 2 || from->quadrant == 3;
 
-	int src_x = primary_source_pos.x;
-	int src_y = primary_source_pos.y;
-	int targ_x = judgement_pos[from->targ_lane].x;
-	int targ_y = judgement_pos[from->targ_lane].y;
+	int src_x = config->note_spawn.x;
+	int src_y = config->note_spawn.y;
+	int targ_x = config->judgement_pos[from->targ_lane].x;
+	int targ_y = config->judgement_pos[from->targ_lane].y;
 
 	int dist_x = 0;
 	if (from->n_bounces == 0) {
@@ -71,12 +57,12 @@ noteobj_prepare(struct NoteObjRepr *from, const struct Config *config)
 	return res;
 }
 
-/* Implementing RenderObj. */
+/* Implementing Object. */
 
 #define cmp(a, b) (fabs((a) - (b)) < 3.5) /* idk man */
 
 void
-noteobj_tick(void **note_, struct Appstate *st, RODestroy destroy_cb)
+noteobj_tick(void **note_, struct Appstate *st, ObjDestroy destroy_cb)
 {
 	struct NoteObj *note = *note_;
 
