@@ -29,6 +29,7 @@ add_project_arguments('-DPROJECT_VERSION="v0.0.1"', language:'c')
 build_dir = meson.project_build_root()
 subdir('assets')
 
+executable('main', ['src/main.c', 'src/event_handler.c', 'src/controller.c', 'src/objects/noteobj.c'],
 
 executable('main', ['src/main.c', 'src/event_handler.c', 'src/render.c', 'src/noteobj.c'],
   include_directories: [incdir],

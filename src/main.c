@@ -5,7 +5,7 @@
 
 #include "appstate.h"
 #include "event_handler.h"
-#include "noteobj.h"
+#include "objects/noteobj.h"
 
 int
 update(struct Appstate *st);
@@ -108,7 +108,7 @@ main(int argc, char *argv[])
 	appstate.tick = 0;
 	appstate.sdl_window = window;
 	appstate.sdl_renderer = renderer;
-	renderctx_init(&appstate.render_ctx);
+	controller_init(&appstate.render_ctx);
 	appstate.sprites.obj_primary =
 		IMG_LoadTexture(renderer, "assets/obj_hit.png");
 	if (appstate.sprites.obj_primary == NULL) {
@@ -138,9 +138,9 @@ main(int argc, char *argv[])
 	};
 
 	struct NoteObj *out = noteobj_prepare(&note, &appstate.config);
-	renderctx_add(
+	controller_add(
 		&appstate.render_ctx,
-		RENDEROBJ_NOTE,
+		COBJ_NOTE,
 		out,
 		&noteobj_tick,
 		&noteobj_render
@@ -219,8 +219,8 @@ update(struct Appstate *st)
 			scale_factor
 		);
 	}
-	renderctx_tick(&st->render_ctx, st);
-	renderctx_render(&st->render_ctx, st);
+	controller_tick(&st->render_ctx, st);
+	controller_render(&st->render_ctx, st);
 	SDL_RenderPresent(st->sdl_renderer);
 
 	return 0;
