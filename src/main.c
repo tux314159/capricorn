@@ -111,8 +111,23 @@ main(int argc, char *argv[])
 	renderctx_init(&appstate.render_ctx);
 	appstate.sprites.obj_primary =
 		IMG_LoadTexture(renderer, "assets/obj_hit.png");
+	if (appstate.sprites.obj_primary == NULL) {
+		SDL_Log(
+			"Unable to load texture: obj_primary;\n"
+			"%s",
+			SDL_GetError()
+		);
+	}
+
 	appstate.sprites.obj_secondary =
 		IMG_LoadTexture(renderer, "assets/obj_hit2.png");
+	if (appstate.sprites.obj_secondary == NULL) {
+		SDL_Log(
+			"Unable to load texture: obj_secondary;\n"
+			"%s",
+			SDL_GetError()
+		);
+	}
 
 	struct NoteObjRepr note = {
 		.type = NOTEOBJ_PRIMARY,
