@@ -6,6 +6,7 @@
 #include "appstate.h"
 #include "event_handler.h"
 #include "objects/noteobj.h"
+#include "parser.h"
 
 int
 update(struct Appstate *st);
@@ -129,15 +130,8 @@ main(int argc, char *argv[])
 		);
 	}
 
-	struct NoteObjRepr note = {
-		.type = NOTEOBJ_PRIMARY,
-		.quadrant = 1,
-		.n_bounces = 1,
-		.targ_time = 0,
-		.targ_lane = 2
-	};
-
-	struct NoteObj *out = noteobj_prepare(&note, &appstate.config);
+	// See comment of parse_line.
+	struct NoteObj *out = parse_line("n,0,1,1,2", appstate.config);
 	controller_add(
 		&appstate.render_ctx,
 		COBJ_NOTE,
