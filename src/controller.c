@@ -3,21 +3,17 @@
 #include "controller.h"
 
 void
-controller_init(struct Controller *ctx)
+controller_init(struct Controller *ctx, void *appstate)
 {
 	ctx->n_obj = 0;
 	memset(ctx->pool, 0, sizeof(ctx->pool));
 	ctx->objs = NULL;
 	ctx->prev_slot = ctx->pool;
+	ctx->appstate = appstate;
 }
 
 int
-controller_add(
-	struct Controller *ctx,
-	void *obj,
-	ObjTick *tick,
-	ObjRender *render
-)
+controller_add(struct Controller *ctx, void *obj, struct ObjVtable vtable)
 {
 	struct Object *robj = ctx->prev_slot;
 	while (robj->in_use) {
@@ -33,31 +29,47 @@ controller_add(
 	ctx->objs = robj;
 	robj->in_use = 1;
 	robj->obj = obj;
-	robj->tick = tick;
-	robj->render = render;
+	robj->vtable = vtable;
 	robj->ctx = ctx;
 
 	return 0;
 }
 
+/* Global table! */
+static struct ObjSuperMeth ctxm = {
+	.destroy = object_destroy_cb,
+	.get_appstate = object_get_appstate_cb,
+};
+
+#define RET_IF_FAIL(e)               \
+	do {                             \
+		int RET_IF_FAIL__res = e;    \
+		if (RET_IF_FAIL__res)        \
+			return RET_IF_FAIL__res; \
+	} while (0);
+
 void
-controller_tick(struct Controller *ctx, struct Appstate *st)
+controller_handle_event(struct Controller *ctx, SDL_Event *ev)
 {
-	struct ObjSuperMeth ctxm = {
-		.destroy_cb = object_destroy_cb,
-	};
 	for (struct Object *obj = ctx->objs; obj; obj = obj->next)
-		obj->tick(&obj->obj, st, &ctxm);
+		if (obj->vtable.handle_event)
+			obj->vtable.handle_event(&obj->obj, &ctxm, ev);
+}
+
+void
+controller_tick(struct Controller *ctx)
+{
+	for (struct Object *obj = ctx->objs; obj; obj = obj->next)
+		if (obj->vtable.tick)
+			obj->vtable.tick(&obj->obj, &ctxm);
 }
 
 int
-controller_render(struct Controller *ctx, struct Appstate *st)
+controller_render(struct Controller *ctx)
 {
-	for (struct Object *obj = ctx->objs; obj; obj = obj->next) {
-		int res = obj->render(&obj->obj, st);
-		if (res)
-			return res;
-	}
+	for (struct Object *obj = ctx->objs; obj; obj = obj->next)
+		if (obj->vtable.render)
+			RET_IF_FAIL(obj->vtable.render(&obj->obj, &ctxm));
 	return 0;
 }
 
@@ -72,4 +84,11 @@ object_destroy_cb(void **obj_)
 		obj->prev->next = obj->next;
 	else
 		obj->ctx->objs = obj->next;
+}
+
+struct Appstate *
+object_get_appstate_cb(void **obj_)
+{
+	struct Object *obj = (struct Object *)obj_;
+	return obj->ctx->appstate;
 }

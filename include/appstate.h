@@ -25,7 +25,7 @@ struct Appstate {
 
 	SDL_Window *sdl_window;
 	SDL_Renderer *sdl_renderer;
-	struct Controller render_ctx;
+	struct Controller controller;
 
 	struct AllSprites sprites;
 	const SDL_DisplayMode *display_mode;

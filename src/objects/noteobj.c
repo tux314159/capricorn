@@ -62,14 +62,15 @@ noteobj_prepare(struct NoteObjRepr *from, const struct Config *config)
 #define cmp(a, b) (fabs((a) - (b)) < 3.5) /* idk man */
 
 void
-noteobj_tick(void **note_, struct Appstate *st, struct ObjSuperMeth *ctx)
+noteobj_tick(void **note_, struct ObjSuperMeth *ctx)
 {
 	struct NoteObj *note = *note_;
+	struct Appstate *st = ctx->get_appstate(note_);
 
 	if (cmp(note->pos_x, st->config.judgement_pos[note->targ_lane].x) &&
 	    cmp(note->pos_y, st->config.judgement_pos[note->targ_lane].y)) {
 		free(note);
-		ctx->destroy_cb(note_);
+		ctx->destroy(note_);
 	}
 
 	if (note->pos_x <= st->config.noteobj_radius ||
@@ -79,12 +80,15 @@ noteobj_tick(void **note_, struct Appstate *st, struct ObjSuperMeth *ctx)
 		note->vel_y = -note->vel_y;
 	note->pos_x += note->vel_x;
 	note->pos_y += note->vel_y;
+	return;
 }
 
 int
-noteobj_render(void **note_, struct Appstate *st)
+noteobj_render(void **note_, struct ObjSuperMeth *ctx)
 {
 	struct NoteObj *note = *note_;
+	struct Appstate *st = ctx->get_appstate(note_);
+
 	SDL_FRect rect = {
 		.x = note->pos_x - st->config.noteobj_radius,
 		.y = note->pos_y - st->config.noteobj_radius,

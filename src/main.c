@@ -4,13 +4,9 @@
 #include <stdio.h>
 
 #include "appstate.h"
-#include "event_handler.h"
 #include "objects/judgement.h"
 #include "objects/noteobj.h"
 #include "parser.h"
-
-int
-update(struct Appstate *st);
 
 int
 ensure_framerate(struct Appstate *st);
@@ -110,7 +106,7 @@ main(int argc, char *argv[])
 	appstate.tick = 0;
 	appstate.sdl_window = window;
 	appstate.sdl_renderer = renderer;
-	controller_init(&appstate.render_ctx);
+	controller_init(&appstate.controller, &appstate);
 	appstate.sprites.obj_primary =
 		IMG_LoadTexture(renderer, "assets/obj_hit.png");
 	if (appstate.sprites.obj_primary == NULL) {
@@ -133,27 +129,38 @@ main(int argc, char *argv[])
 
 	// See comment of parse_line.
 	struct NoteObj *out = parse_line("n,0,1,1,2", appstate.config);
-	controller_add(&appstate.render_ctx, out, &noteobj_tick, &noteobj_render);
 	controller_add(
-		&appstate.render_ctx,
+		&appstate.controller,
+		out,
+		(struct ObjVtable){.tick = noteobj_tick, .render = noteobj_render}
+	);
+	controller_add(
+		&appstate.controller,
 		NULL,
-		&judgement_tick,
-		&judgement_render
+		(struct ObjVtable){.handle_event = judgement_handle_event,
+	                       .tick = judgement_tick,
+	                       .render = judgement_render}
 	);
 
+	/* Main loop. */
 	int result = 0;
 	while (!result) {
-		SDL_Event event;
-		while (SDL_PollEvent(&event)) {
-			result = handleEvent(&appstate, &event);
-
-			if (result != SDL_APP_CONTINUE)
+		SDL_Event ev;
+		while (SDL_PollEvent(&ev)) {
+			if (ev.type == SDL_EVENT_QUIT)
 				goto terminate;
+			controller_handle_event(&appstate.controller, &ev);
 		}
 
 		// SDL_Delay(26); /* artificial delay */
 		do {
-			result = update(&appstate);
+			const SDL_FRect playfield = {.h = 640, .w = 640, .x = 0, .y = 0};
+			controller_tick(&appstate.controller);
+			SDL_SetRenderDrawColor(appstate.sdl_renderer, 69, 42, 128, 255);
+			SDL_RenderFillRect(appstate.sdl_renderer, &playfield);
+			controller_render(&appstate.controller);
+			SDL_RenderPresent(appstate.sdl_renderer);
+
 		} while (ensure_framerate(&appstate));
 	}
 
@@ -183,27 +190,5 @@ ensure_framerate(struct Appstate *st)
 		st->_p.total_delay += deltat - nspf;
 
 	st->_p.last_tick_time = SDL_GetTicksNS();
-	return 0;
-}
-
-void
-draw_at(struct Appstate *st, double x, double y, double scale_factor)
-{
-	SDL_FRect rect = {.x = x - 15, .y = y - 15, .w = 2 * 15, .h = 2 * 15};
-	SDL_RenderTexture(st->sdl_renderer, st->sprites.obj_secondary, NULL, &rect);
-}
-
-int
-update(struct Appstate *st)
-{
-	SDL_SetRenderDrawColor(st->sdl_renderer, 69, 42, 128, 255);
-
-	const SDL_FRect playfield = {.h = 640, .w = 640, .x = 0, .y = 0};
-
-	SDL_RenderFillRect(st->sdl_renderer, &playfield);
-	controller_tick(&st->render_ctx, st);
-	controller_render(&st->render_ctx, st);
-	SDL_RenderPresent(st->sdl_renderer);
-
 	return 0;
 }
