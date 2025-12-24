@@ -29,8 +29,8 @@ add_project_arguments('-DPROJECT_VERSION="v0.0.1"', language : 'c')
 build_dir = meson.project_build_root()
 subdir('assets')
 
-executable('main', ['src/main.c', 'src/event_handler.c', 'src/controller.c', 'src/objects/noteobj.c', 'src/parser.c'],
-    include_directories : [incdir],
-    dependencies : [sdl3_dep, sdl3_image_dep, sdl3_mixer_dep]
+executable('main', ['src/main.c', 'src/event_handler.c', 'src/controller.c', 'src/objects/noteobj.c', 'src/parser.c', 'src/objects/judgement.c'],
+           include_directories : [incdir],
+           dependencies : [sdl3_dep, sdl3_image_dep, sdl3_mixer_dep]
 )
 

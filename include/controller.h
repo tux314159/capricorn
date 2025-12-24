@@ -4,21 +4,23 @@
 #include <stddef.h>
 #define CONTROLLER_MAX_OBJ 512
 
-enum ObjectType {
-	COBJ_NOTHING = 0,
-	COBJ_NOTE,
+struct Appstate;
+
+/* Functions into ctx that object methods can call back into. */
+typedef void(ObjDestroy)(void **);
+struct ObjSuperMeth {
+	ObjDestroy *destroy_cb;
 };
 
-struct Appstate;
-typedef void(ObjDestroy)(void **);
-typedef void(ObjTick)(void **, struct Appstate *, ObjDestroy);
+typedef void(ObjTick)(void **, struct Appstate *, struct ObjSuperMeth *ctx);
 typedef int(ObjRender)(void **, struct Appstate *);
 
 struct Object {
 	void *obj; /* used for some (legal!) punning :) */
-	enum ObjectType type;
+	int in_use;
 	ObjTick *tick;
 	ObjRender *render;
+	struct Object *prev;
 	struct Object *next;
 	struct Controller *ctx; /* the context holding this element */
 };
@@ -31,22 +33,21 @@ struct Controller {
 };
 
 void
-controller_init(struct Controller *rr);
-
-void
-controller_tick(struct Controller *rr, struct Appstate *st);
-
-int
-controller_render(struct Controller *rr, struct Appstate *st);
+controller_init(struct Controller *ctx);
 
 int
 controller_add(
-	struct Controller *rr,
-	enum ObjectType type,
+	struct Controller *ctx,
 	void *obj_,
 	ObjTick tick,
 	ObjRender render
 );
+
+void
+controller_tick(struct Controller *ctx, struct Appstate *st);
+
+int
+controller_render(struct Controller *ctx, struct Appstate *st);
 
 /* Passed to `controller_tick`, to be called to dispose of the object. */
 void

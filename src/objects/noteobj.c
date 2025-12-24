@@ -62,14 +62,14 @@ noteobj_prepare(struct NoteObjRepr *from, const struct Config *config)
 #define cmp(a, b) (fabs((a) - (b)) < 3.5) /* idk man */
 
 void
-noteobj_tick(void **note_, struct Appstate *st, ObjDestroy destroy_cb)
+noteobj_tick(void **note_, struct Appstate *st, struct ObjSuperMeth *ctx)
 {
 	struct NoteObj *note = *note_;
 
 	if (cmp(note->pos_x, st->config.judgement_pos[note->targ_lane].x) &&
 	    cmp(note->pos_y, st->config.judgement_pos[note->targ_lane].y)) {
 		free(note);
-		destroy_cb(note_);
+		ctx->destroy_cb(note_);
 	}
 
 	if (note->pos_x <= st->config.noteobj_radius ||

@@ -35,7 +35,7 @@ struct NoteObj *
 noteobj_prepare(struct NoteObjRepr *from, const struct Config *config);
 
 void
-noteobj_tick(void **note_, struct Appstate *st, ObjDestroy destroy_cb);
+noteobj_tick(void **note_, struct Appstate *st, struct ObjSuperMeth *ctx);
 
 int
 noteobj_render(void **note_, struct Appstate *st);

@@ -5,6 +5,7 @@
 
 #include "appstate.h"
 #include "event_handler.h"
+#include "objects/judgement.h"
 #include "objects/noteobj.h"
 #include "parser.h"
 
@@ -132,12 +133,12 @@ main(int argc, char *argv[])
 
 	// See comment of parse_line.
 	struct NoteObj *out = parse_line("n,0,1,1,2", appstate.config);
+	controller_add(&appstate.render_ctx, out, &noteobj_tick, &noteobj_render);
 	controller_add(
 		&appstate.render_ctx,
-		COBJ_NOTE,
-		out,
-		&noteobj_tick,
-		&noteobj_render
+		NULL,
+		&judgement_tick,
+		&judgement_render
 	);
 
 	int result = 0;
@@ -195,24 +196,11 @@ draw_at(struct Appstate *st, double x, double y, double scale_factor)
 int
 update(struct Appstate *st)
 {
-	const double scale_factor = st->window_size.h / 640;
-
 	SDL_SetRenderDrawColor(st->sdl_renderer, 69, 42, 128, 255);
 
 	const SDL_FRect playfield = {.h = 640, .w = 640, .x = 0, .y = 0};
 
 	SDL_RenderFillRect(st->sdl_renderer, &playfield);
-
-	// X value of draw_at is already corrected by
-	// SDL_LOGICAL_PRESENTATION_LETTERBOX
-	for (int i = 0; i < 8; i++) {
-		draw_at(
-			st,
-			st->config.judgement_pos[i].x,
-			st->config.judgement_pos[i].y,
-			scale_factor
-		);
-	}
 	controller_tick(&st->render_ctx, st);
 	controller_render(&st->render_ctx, st);
 	SDL_RenderPresent(st->sdl_renderer);
