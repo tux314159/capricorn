@@ -128,10 +128,16 @@ main(int argc, char *argv[])
 	}
 
 	/* See comment of parse_line. */
-	struct NoteObj *out = parse_line("n,0,1,1,2", appstate.config);
-	struct Object *note = controller_add(
+	struct NoteObj *out1 = parse_line("n,0,1,1,2", appstate.config);
+	struct NoteObj *out2 = parse_line("n,1,1,3,3", appstate.config);
+	struct Object *note1 = controller_add(
 		&appstate.controller,
-		out,
+		out1,
+		(struct ObjVtable){.tick = noteobj_tick, .render = noteobj_render}
+	);
+	struct Object *note2 = controller_add(
+		&appstate.controller,
+		out2,
 		(struct ObjVtable){.tick = noteobj_tick, .render = noteobj_render}
 	);
 	struct Object *judgement = controller_add(
@@ -141,7 +147,8 @@ main(int argc, char *argv[])
 	                       .tick = judgement_tick,
 	                       .render = judgement_render}
 	);
-	object_register_signal(note, judgement, "hit", judgement_hit_cb);
+	object_register_signal(note1, judgement, "hit", judgement_hit_cb);
+	object_register_signal(note2, judgement, "hit", judgement_hit_cb);
 
 	/* Main loop. */
 	int result = 0;

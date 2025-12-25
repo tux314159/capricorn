@@ -2,7 +2,6 @@
 #define INCLUDE_NOTEOBJ_H
 
 #include "config.h"
-#include "controller.h"
 
 enum NoteObjType {
 	NOTEOBJ_PRIMARY = 1,
@@ -35,12 +34,12 @@ struct NoteObj *
 noteobj_prepare(struct NoteObjRepr *from, const struct Config *config);
 
 void
-noteobj_tick(void **note_, struct ObjSuperMeth *ctx);
+noteobj_tick(void **note_);
 
 int
-noteobj_render(void **note_, struct ObjSuperMeth *ctx);
+noteobj_render(void **note_);
 
-void
+bool
 judgement_hit_cb(void **note_, void *data);
 
 #endif

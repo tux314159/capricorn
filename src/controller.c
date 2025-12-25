@@ -36,11 +36,9 @@ controller_add(struct Controller *ctx, void *obj, struct ObjVtable vtable)
 	robj->ctx = ctx;
 	for (int i = 0; i < OBJECT_MAX_SIGNAL; i++)
 		robj->sig_callbacks[i] = NULL;
-	robj->in_use = 1;
+	robj->in_use = true;
 	return robj;
 }
-
-static struct ObjSuperMeth ctxm;
 
 #define RET_IF_FAIL(e)               \
 	do {                             \
@@ -54,7 +52,7 @@ controller_handle_event(struct Controller *ctx, SDL_Event *ev)
 {
 	for (struct Object *obj = ctx->objs; obj; obj = obj->next)
 		if (obj->vtable.handle_event)
-			obj->vtable.handle_event(&obj->obj, &ctxm, ev);
+			obj->vtable.handle_event(&obj->obj, ev);
 }
 
 void
@@ -62,7 +60,7 @@ controller_tick(struct Controller *ctx)
 {
 	for (struct Object *obj = ctx->objs; obj; obj = obj->next)
 		if (obj->vtable.tick)
-			obj->vtable.tick(&obj->obj, &ctxm);
+			obj->vtable.tick(&obj->obj);
 }
 
 int
@@ -70,7 +68,7 @@ controller_render(struct Controller *ctx)
 {
 	for (struct Object *obj = ctx->objs; obj; obj = obj->next)
 		if (obj->vtable.render)
-			RET_IF_FAIL(obj->vtable.render(&obj->obj, &ctxm));
+			RET_IF_FAIL(obj->vtable.render(&obj->obj));
 	return 0;
 }
 
@@ -101,47 +99,55 @@ object_register_signal(
 	strncpy(reg->sig_name, sig_name, SIGNAL_NAME_MAX);
 	reg->obj = obj;
 	reg->cb = cb;
-	reg->enabled = 1;
+	reg->enabled = true;
+	reg->prev = NULL;
 	reg->next = *cbs;
+	if (*cbs)
+		(*cbs)->prev = reg;
 	*cbs = reg;
+	reg->next_by_obj = obj->sig_registered;
+	obj->sig_registered = reg;
 }
 
-void
+int
 object_emit_signal(void **obj_, char sig_name[], void *data)
 {
 	struct Object *obj = (struct Object *)obj_;
 	struct ObjSignalReg **cbs = _find_signal_cbs(obj, sig_name);
 	assert(cbs);
+	int resp = 0;
 	for (struct ObjSignalReg *cb = *cbs; cb; cb = cb->next)
-		if (cb->enabled) {
-			cb->cb(&cb->obj->obj, data);
-		}
+		if (cb->enabled)
+			resp += cb->cb(&cb->obj->obj, data);
+	return resp;
 }
 
-/* All the callbacks back into controller. */
-
 void
-object_destroy_cb(void **obj_)
+ctrl_destroy_object(void **obj_)
 {
 	struct Object *obj = (struct Object *)obj_;
-	obj->in_use = 0;
+	obj->in_use = false;
 	if (obj->next)
 		obj->next->prev = obj->prev;
 	if (obj->prev)
 		obj->prev->next = obj->next;
 	else
 		obj->ctx->objs = obj->next;
+	struct ObjSignalReg *pp = NULL;
+	for (struct ObjSignalReg *p = obj->sig_registered; p; p = p->next_by_obj) {
+		free(pp);
+		pp = p;
+		if (p->prev)
+			p->prev->next = p->next;
+		if (p->next)
+			p->next->prev = p->prev;
+	}
+	free(pp);
 }
 
 struct Appstate *
-object_get_appstate_cb(void **obj_)
+ctrl_get_appstate(void **obj_)
 {
 	struct Object *obj = (struct Object *)obj_;
 	return obj->ctx->appstate;
 }
-
-/* Global table! */
-static struct ObjSuperMeth ctxm = {
-	.destroy = object_destroy_cb,
-	.get_appstate = object_get_appstate_cb,
-};

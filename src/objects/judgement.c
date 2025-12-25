@@ -1,37 +1,40 @@
 #include "objects/judgement.h"
 #include "appstate.h"
-#include <stdio.h>
 
 void
-judgement_handle_event(
-	void **judgement,
-	struct ObjSuperMeth *ctx,
-	SDL_Event *ev
-)
+judgement_handle_event(void **judgement, SDL_Event *ev)
 {
+	struct Appstate *st = ctrl_get_appstate(judgement);
+	struct JudgeHitEv hit = {.tick = st->tick};
 	if (ev->type == SDL_EVENT_KEY_DOWN) {
 		if (ev->key.repeat)
 			return;
-		if (ev->key.key == SDLK_F) {
-			char k = 'F';
-			object_emit_signal(judgement, "hit", &k);
+		switch (ev->key.key) {
+		case SDLK_F:
+			hit.lane = 2;
+			break;
+		case SDLK_G:
+			hit.lane = 3;
+			break;
+		default:
+			goto no_emit;
 		}
+		object_emit_signal(judgement, "hit", &hit);
+	no_emit:;
 	} else if (ev->type == SDL_EVENT_KEY_UP) {
-		if (ev->key.key == SDLK_F)
-			puts("F up");
 	}
 }
 
 void
-judgement_tick(void **judgement, struct ObjSuperMeth *ctx)
+judgement_tick(void **judgement)
 {
 	return;
 }
 
 int
-judgement_render(void **judgement, struct ObjSuperMeth *ctx)
+judgement_render(void **judgement)
 {
-	struct Appstate *st = ctx->get_appstate(judgement);
+	struct Appstate *st = ctrl_get_appstate(judgement);
 	for (int i = 0; i < 8; i++) {
 		SDL_FRect rect = {
 			.x = st->config.judgement_pos[i].x - st->config.noteobj_radius,

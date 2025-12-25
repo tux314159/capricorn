@@ -1,7 +1,9 @@
 #include <SDL3/SDL_rect.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 #include "appstate.h"
+#include "objects/judgement.h"
 #include "objects/noteobj.h"
 
 struct NoteObj *
@@ -59,24 +61,31 @@ noteobj_prepare(struct NoteObjRepr *from, const struct Config *config)
 
 /* Signal handlers */
 
-void
-judgement_hit_cb(void **note_, void *data)
+bool
+judgement_hit_cb(void **note_, void *data_)
 {
 	struct NoteObj *note = *note_;
-	note->hit = 1;
+	struct JudgeHitEv *hit = data_;
+	puts("Hi");
+	if (hit->lane == note->targ_lane) {
+		note->hit = 1;
+		return true;
+	} else {
+		return false;
+	}
 }
 
 /* Implementing Object. */
 
 void
-noteobj_tick(void **note_, struct ObjSuperMeth *ctx)
+noteobj_tick(void **note_)
 {
 	struct NoteObj *note = *note_;
-	struct Appstate *st = ctx->get_appstate(note_);
+	struct Appstate *st = ctrl_get_appstate(note_);
 
 	if (note->hit) {
 		free(note);
-		ctx->destroy(note_);
+		ctrl_destroy_object(note_);
 	}
 
 	if (note->pos_x <= st->config.noteobj_radius ||
@@ -90,10 +99,10 @@ noteobj_tick(void **note_, struct ObjSuperMeth *ctx)
 }
 
 int
-noteobj_render(void **note_, struct ObjSuperMeth *ctx)
+noteobj_render(void **note_)
 {
 	struct NoteObj *note = *note_;
-	struct Appstate *st = ctx->get_appstate(note_);
+	struct Appstate *st = ctrl_get_appstate(note_);
 
 	SDL_FRect rect = {
 		.x = note->pos_x - st->config.noteobj_radius,

@@ -7,27 +7,23 @@
 #define OBJECT_MAX_SIGNAL 8 /* probably have to increase this in the future */
 #define SIGNAL_NAME_MAX 8
 
-/* Functions into ctx that object methods can call back into. */
-struct ObjSuperMeth {
-	void (*destroy)(void **obj);
-	struct Appstate *(*get_appstate)(void **obj);
-};
-
 struct ObjVtable {
-	void (*handle_event)(void **obj, struct ObjSuperMeth *ctx, SDL_Event *ev);
-	void (*tick)(void **obj, struct ObjSuperMeth *ctx);
-	int (*render)(void **obj, struct ObjSuperMeth *ctx);
+	void (*handle_event)(void **obj, SDL_Event *ev);
+	void (*tick)(void **obj);
+	int (*render)(void **obj);
 };
 
-typedef void
+typedef bool
 ObjSignalCb(void **obj, void *data);
 
 struct ObjSignalReg {
 	char sig_name[SIGNAL_NAME_MAX];
 	struct Object *obj; /* that registered this cb */
 	ObjSignalCb *cb;
+	struct ObjSignalReg *prev;
 	struct ObjSignalReg *next;
-	int enabled;
+	struct ObjSignalReg *next_by_obj;
+	bool enabled;
 };
 
 struct Object {
@@ -35,9 +31,10 @@ struct Object {
 	struct ObjVtable vtable;
 	struct Controller *ctx; /* the context holding this element */
 	struct ObjSignalReg *sig_callbacks[OBJECT_MAX_SIGNAL];
+	struct ObjSignalReg *sig_registered; /* signals I am watching */
 	struct Object *prev;
 	struct Object *next;
-	int in_use;
+	bool in_use;
 };
 
 struct Controller {
@@ -71,7 +68,16 @@ object_register_signal(
 	ObjSignalCb *cb
 );
 
-void
+/* Emit a signal to everyone who has previously registered.
+ * Returns number of responses.
+ */
+int
 object_emit_signal(void **obj_, char sig_name[], void *data);
+
+void
+ctrl_destroy_object(void **obj_);
+
+struct Appstate *
+ctrl_get_appstate(void **obj_);
 
 #endif
