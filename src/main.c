@@ -127,20 +127,21 @@ main(int argc, char *argv[])
 		);
 	}
 
-	// See comment of parse_line.
+	/* See comment of parse_line. */
 	struct NoteObj *out = parse_line("n,0,1,1,2", appstate.config);
-	controller_add(
+	struct Object *note = controller_add(
 		&appstate.controller,
 		out,
 		(struct ObjVtable){.tick = noteobj_tick, .render = noteobj_render}
 	);
-	controller_add(
+	struct Object *judgement = controller_add(
 		&appstate.controller,
 		NULL,
 		(struct ObjVtable){.handle_event = judgement_handle_event,
 	                       .tick = judgement_tick,
 	                       .render = judgement_render}
 	);
+	object_register_signal(note, judgement, "hit", judgement_hit_cb);
 
 	/* Main loop. */
 	int result = 0;

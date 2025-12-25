@@ -28,6 +28,7 @@ struct NoteObj {
 	int spawn_time;
 	int targ_time;
 	int targ_lane;
+	int hit;
 };
 
 struct NoteObj *
@@ -38,5 +39,8 @@ noteobj_tick(void **note_, struct ObjSuperMeth *ctx);
 
 int
 noteobj_render(void **note_, struct ObjSuperMeth *ctx);
+
+void
+judgement_hit_cb(void **note_, void *data);
 
 #endif

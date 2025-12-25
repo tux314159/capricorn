@@ -12,8 +12,10 @@ judgement_handle_event(
 	if (ev->type == SDL_EVENT_KEY_DOWN) {
 		if (ev->key.repeat)
 			return;
-		if (ev->key.key == SDLK_F)
-			puts("F down");
+		if (ev->key.key == SDLK_F) {
+			char k = 'F';
+			object_emit_signal(judgement, "hit", &k);
+		}
 	} else if (ev->type == SDL_EVENT_KEY_UP) {
 		if (ev->key.key == SDLK_F)
 			puts("F up");

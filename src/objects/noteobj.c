@@ -1,5 +1,4 @@
 #include <SDL3/SDL_rect.h>
-#include <math.h>
 #include <stdlib.h>
 
 #include "appstate.h"
@@ -53,13 +52,21 @@ noteobj_prepare(struct NoteObjRepr *from, const struct Config *config)
 	res->vel_y = (down ? 1 : -1) * spd_y;
 	res->targ_time = from->targ_time;
 	res->targ_lane = from->targ_lane;
+	res->hit = 0;
 
 	return res;
 }
 
-/* Implementing Object. */
+/* Signal handlers */
 
-#define cmp(a, b) (fabs((a) - (b)) < 3.5) /* idk man */
+void
+judgement_hit_cb(void **note_, void *data)
+{
+	struct NoteObj *note = *note_;
+	note->hit = 1;
+}
+
+/* Implementing Object. */
 
 void
 noteobj_tick(void **note_, struct ObjSuperMeth *ctx)
@@ -67,8 +74,7 @@ noteobj_tick(void **note_, struct ObjSuperMeth *ctx)
 	struct NoteObj *note = *note_;
 	struct Appstate *st = ctx->get_appstate(note_);
 
-	if (cmp(note->pos_x, st->config.judgement_pos[note->targ_lane].x) &&
-	    cmp(note->pos_y, st->config.judgement_pos[note->targ_lane].y)) {
+	if (note->hit) {
 		free(note);
 		ctx->destroy(note_);
 	}
