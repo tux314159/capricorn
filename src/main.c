@@ -108,7 +108,7 @@ main(int argc, char *argv[])
 	appstate.sdl_renderer = renderer;
 	controller_init(&appstate.controller, &appstate);
 	appstate.sprites.obj_primary =
-		IMG_LoadTexture(renderer, "assets/obj_hit.png");
+		IMG_LoadTexture(renderer, "assets/hit_object.png");
 	if (appstate.sprites.obj_primary == NULL) {
 		SDL_Log(
 			"Unable to load texture: obj_primary;\n"
@@ -118,7 +118,7 @@ main(int argc, char *argv[])
 	}
 
 	appstate.sprites.obj_secondary =
-		IMG_LoadTexture(renderer, "assets/obj_hit2.png");
+		IMG_LoadTexture(renderer, "assets/receiver.png");
 	if (appstate.sprites.obj_secondary == NULL) {
 		SDL_Log(
 			"Unable to load texture: obj_secondary;\n"
