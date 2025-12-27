@@ -12,6 +12,7 @@ controller_init(struct Controller *ctx, void *appstate)
 	ctx->objs = NULL;
 	ctx->prev_slot = ctx->pool;
 	ctx->appstate = appstate;
+	ctx->free_sigs = NULL;
 }
 
 struct Object *
@@ -93,9 +94,13 @@ object_register_signal(
 	ObjSignalCb *cb
 )
 {
-	struct ObjSignalReg *reg = malloc(sizeof(*reg));
+	struct ObjSignalReg *reg = obj->ctx->free_sigs;
 	struct ObjSignalReg **cbs = _find_signal_cbs(emitter, sig_name);
 	assert(cbs);
+	if (reg)
+		obj->ctx->free_sigs = obj->ctx->free_sigs->next_free;
+	else
+		reg = malloc(sizeof(*reg));
 	strncpy(reg->sig_name, sig_name, SIGNAL_NAME_MAX);
 	reg->obj = obj;
 	reg->cb = cb;
@@ -106,6 +111,7 @@ object_register_signal(
 		(*cbs)->prev = reg;
 	*cbs = reg;
 	reg->next_by_obj = obj->sig_registered;
+	reg->next_free = NULL;
 	obj->sig_registered = reg;
 }
 
@@ -133,16 +139,18 @@ ctrl_destroy_object(void **obj_)
 		obj->prev->next = obj->next;
 	else
 		obj->ctx->objs = obj->next;
-	struct ObjSignalReg *pp = NULL;
 	for (struct ObjSignalReg *p = obj->sig_registered; p; p = p->next_by_obj) {
-		free(pp);
-		pp = p;
-		if (p->prev)
+		if (p->prev) {
 			p->prev->next = p->next;
+		} else {
+			p->enabled = false; /* ugly hack */
+			continue;
+		}
 		if (p->next)
 			p->next->prev = p->prev;
+		p->next_free = obj->ctx->free_sigs;
+		obj->ctx->free_sigs = p;
 	}
-	free(pp);
 }
 
 struct Appstate *

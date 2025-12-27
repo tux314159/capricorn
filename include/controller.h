@@ -23,6 +23,7 @@ struct ObjSignalReg {
 	struct ObjSignalReg *prev;
 	struct ObjSignalReg *next;
 	struct ObjSignalReg *next_by_obj;
+	struct ObjSignalReg *next_free;
 	bool enabled;
 };
 
@@ -42,6 +43,7 @@ struct Controller {
 	struct Object pool[CONTROLLER_MAX_OBJ];
 	struct Object *objs;
 	struct Object *prev_slot;
+	struct ObjSignalReg *free_sigs;
 	void *appstate; /* only passed opaquely, promise */
 };
 
