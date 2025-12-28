@@ -4,7 +4,6 @@
 #include <SDL3/SDL_events.h>
 #include <stdint.h>
 
-#define JUDGEMENT_BUFFER_SIZE 32
 #define JUDGEMENT_BUFFER_PERFECT 50
 #define JUDGEMENT_BUFFER_GOOD 83
 #define JUDGEMENT_BUFFER_BAD 100
