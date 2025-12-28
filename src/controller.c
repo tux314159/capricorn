@@ -124,7 +124,7 @@ object_emit_signal(void **obj_, char sig_name[], void *data)
 	int resp = 0;
 	for (struct ObjSignalReg *cb = *cbs; cb; cb = cb->next)
 		if (cb->enabled)
-			resp += cb->cb(&cb->obj->obj, data);
+			resp += cb->cb(&cb->obj->obj, obj_, data);
 	return resp;
 }
 

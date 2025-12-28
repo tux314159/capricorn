@@ -88,9 +88,9 @@ main(int argc, char *argv[])
 	appstate._p.total_delay = 0;
 	appstate.config = (struct Config){.game_area_h = 640,
 	                                  .game_area_w = 640,
-	                                  .target_fps = 60,
+	                                  .target_fps = 144,
 	                                  .noteobj_radius = 15,
-	                                  .noteobj_ttl = 2800,
+	                                  .noteobj_ttl = 2200,
 	                                  .judgement_pos =
 	                                      {
 											  {120, 580},
@@ -128,27 +128,37 @@ main(int argc, char *argv[])
 	}
 
 	/* See comment of parse_line. */
-	struct NoteObj *out1 = parse_line("n,0,1,1,2", appstate.config);
-	struct NoteObj *out2 = parse_line("n,1,1,3,3", appstate.config);
+	struct NoteObj *out1 = parse_line("n,2200,1,1,2", appstate.config);
+	struct NoteObj *out2 = parse_line("n,2200,1,3,3", appstate.config);
+	struct Judgement judge;
+	judge.start_tick = 0;
+	for (int i = 0; i < 8; i++) {
+		judge.nearest[i] = NULL;
+		judge.delta[i] = 0;
+	}
 	struct Object *note1 = controller_add(
 		&appstate.controller,
 		out1,
-		(struct ObjVtable){.tick = noteobj_tick, .render = noteobj_render}
+		(struct ObjVtable){.handle_event = noteobj_handle_event,
+	                       .tick = noteobj_tick,
+	                       .render = noteobj_render}
 	);
 	struct Object *note2 = controller_add(
 		&appstate.controller,
 		out2,
-		(struct ObjVtable){.tick = noteobj_tick, .render = noteobj_render}
+		(struct ObjVtable){.handle_event = noteobj_handle_event,
+	                       .tick = noteobj_tick,
+	                       .render = noteobj_render}
 	);
 	struct Object *judgement = controller_add(
 		&appstate.controller,
-		NULL,
-		(struct ObjVtable){.handle_event = judgement_handle_event,
-	                       .tick = judgement_tick,
-	                       .render = judgement_render}
+		&judge,
+		(struct ObjVtable){.tick = judgement_tick, .render = judgement_render}
 	);
-	object_register_signal(note1, judgement, "hit", judgement_hit_cb);
-	object_register_signal(note2, judgement, "hit", judgement_hit_cb);
+	// object_register_signal(note1, judgement, "hit", judgement_hit_cb);
+	// object_register_signal(note2, judgement, "hit", judgement_hit_cb);
+	object_register_signal(judgement, note1, "hit", judgement_note_hit_cb);
+	object_register_signal(judgement, note2, "hit", judgement_note_hit_cb);
 
 	/* Main loop. */
 	int result = 0;

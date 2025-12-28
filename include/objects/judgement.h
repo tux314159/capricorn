@@ -4,16 +4,19 @@
 #include <SDL3/SDL_events.h>
 #include <stdint.h>
 
-#define JUDGEMENT_BUFFER_PERFECT 4 /* ticks */
-#define JUDGEMENT_BUFFER_GOOD 7
+#define JUDGEMENT_BUFFER_SIZE 32
+#define JUDGEMENT_BUFFER_PERFECT 50
+#define JUDGEMENT_BUFFER_GOOD 83
+#define JUDGEMENT_BUFFER_BAD 100
 
-struct JudgeHitEv {
-	uint64_t tick;
-	int lane;
+struct Judgement {
+	uint64_t start_tick;
+	struct NoteObj *nearest[8];
+	uint64_t delta[8];
 };
 
-void
-judgement_handle_event(void **judgement, SDL_Event *ev);
+bool
+judgement_note_hit_cb(void **judge_, void **note_, void *data_);
 
 void
 judgement_tick(void **judgement);

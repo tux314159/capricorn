@@ -14,7 +14,7 @@ struct ObjVtable {
 };
 
 typedef bool
-ObjSignalCb(void **obj, void *data);
+ObjSignalCb(void **recver, void **sender, void *data);
 
 struct ObjSignalReg {
 	char sig_name[SIGNAL_NAME_MAX];

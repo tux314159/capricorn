@@ -1,9 +1,7 @@
 #include <SDL3/SDL_rect.h>
-#include <stdio.h>
 #include <stdlib.h>
 
 #include "appstate.h"
-#include "objects/judgement.h"
 #include "objects/noteobj.h"
 
 struct NoteObj *
@@ -59,23 +57,35 @@ noteobj_prepare(struct NoteObjRepr *from, const struct Config *config)
 	return res;
 }
 
-/* Signal handlers */
+/* Implementing Object. */
 
-bool
-judgement_hit_cb(void **note_, void *data_)
+void
+noteobj_handle_event(void **note_, SDL_Event *ev)
 {
 	struct NoteObj *note = *note_;
-	struct JudgeHitEv *hit = data_;
-	puts("Hi");
-	if (hit->lane == note->targ_lane) {
-		note->hit = 1;
-		return true;
-	} else {
-		return false;
+	struct Appstate *st = ctrl_get_appstate(note_);
+	int lane = -1;
+	if (note->hit)
+		return;
+	if (ev->type == SDL_EVENT_KEY_DOWN) {
+		if (ev->key.repeat)
+			return;
+		switch (ev->key.key) {
+		case SDLK_F:
+			lane = 2;
+			break;
+		case SDLK_G:
+			lane = 3;
+			break;
+		}
+	} else if (ev->type == SDL_EVENT_KEY_UP) {
 	}
-}
 
-/* Implementing Object. */
+	if (lane != note->targ_lane)
+		return;
+
+	object_emit_signal(note_, "hit", NULL);
+}
 
 void
 noteobj_tick(void **note_)

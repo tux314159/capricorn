@@ -1,40 +1,47 @@
 #include "objects/judgement.h"
 #include "appstate.h"
+#include "objects/noteobj.h"
+#include <stdio.h>
 
-void
-judgement_handle_event(void **judgement, SDL_Event *ev)
+/* Signal handlers. */
+
+#define DIFF(a, b) ((a) > (b) ? (a) - (b) : (b) - (a))
+
+bool
+judgement_note_hit_cb(void **judge_, void **note_, void *data_)
 {
-	struct Appstate *st = ctrl_get_appstate(judgement);
-	struct JudgeHitEv hit = {.tick = st->tick};
-	if (ev->type == SDL_EVENT_KEY_DOWN) {
-		if (ev->key.repeat)
-			return;
-		switch (ev->key.key) {
-		case SDLK_F:
-			hit.lane = 2;
-			break;
-		case SDLK_G:
-			hit.lane = 3;
-			break;
-		default:
-			goto no_emit;
-		}
-		object_emit_signal(judgement, "hit", &hit);
-	no_emit:;
-	} else if (ev->type == SDL_EVENT_KEY_UP) {
+	struct Judgement *judge = *judge_;
+	struct NoteObj *note = *note_;
+	struct Appstate *st = ctrl_get_appstate(judge_);
+	uint64_t time =
+		1000 * (double)(st->tick - judge->start_tick) / st->config.target_fps;
+	printf("%lu\n", DIFF(time, note->targ_time));
+	uint64_t delta = DIFF(time, note->targ_time);
+	if (delta <= JUDGEMENT_BUFFER_BAD &&
+	    (!judge->nearest[note->targ_lane] ||
+	     delta < DIFF(time, judge->nearest[note->targ_lane]->targ_time))) {
+		judge->delta[note->targ_lane] = delta;
+		judge->nearest[note->targ_lane] = note;
 	}
+	return true;
 }
 
 void
-judgement_tick(void **judgement)
+judgement_tick(void **judge_)
 {
+	struct Judgement *judge = *judge_;
+	for (int i = 0; i < 8; i++) {
+		if (judge->nearest[i] && judge->delta[i] < JUDGEMENT_BUFFER_PERFECT)
+			(judge->nearest[i])->hit = true;
+		judge->nearest[i] = NULL;
+	}
 	return;
 }
 
 int
-judgement_render(void **judgement)
+judgement_render(void **judge_)
 {
-	struct Appstate *st = ctrl_get_appstate(judgement);
+	struct Appstate *st = ctrl_get_appstate(judge_);
 	for (int i = 0; i < 8; i++) {
 		SDL_FRect rect = {
 			.x = st->config.judgement_pos[i].x - st->config.noteobj_radius,
