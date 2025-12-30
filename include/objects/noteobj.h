@@ -26,14 +26,17 @@ struct NoteObj {
 	double pos_y;
 	double vel_x;
 	double vel_y;
-	uint64_t spawn_time;
 	uint64_t targ_time;
 	int targ_lane;
 	bool hit;
 };
 
-struct NoteObj *
-noteobj_prepare(struct NoteObjRepr *from, const struct Config *config);
+void
+noteobj_from_repr(
+	struct NoteObj *dst,
+	struct NoteObjRepr *src,
+	const struct Config *config
+);
 
 void
 noteobj_handle_event(void **note_, SDL_Event *ev);
@@ -43,8 +46,5 @@ noteobj_tick(void **note_);
 
 int
 noteobj_render(void **note_);
-
-bool
-judgement_hit_cb(void **note_, void *data);
 
 #endif

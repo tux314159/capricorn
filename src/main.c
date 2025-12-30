@@ -4,6 +4,7 @@
 #include <stdio.h>
 
 #include "appstate.h"
+#include "objects/chartplayer.h"
 #include "objects/judgement.h"
 #include "objects/noteobj.h"
 #include "parser.h"
@@ -128,37 +129,34 @@ main(int argc, char *argv[])
 	}
 
 	/* See comment of parse_line. */
-	struct NoteObj *out1 = parse_line("n,2200,1,1,2", appstate.config);
-	struct NoteObj *out2 = parse_line("n,2200,1,3,3", appstate.config);
+	struct NoteObjRepr notes[4];
+	parse_line(notes, "n,2200,1,1,2", appstate.config);
+	parse_line(notes + 1, "n,2200,1,3,3", appstate.config);
+	parse_line(notes + 2, "n,3300,1,3,2", appstate.config);
+	parse_line(notes + 3, "n,3300,1,2,3", appstate.config);
 	struct Judgement judge;
 	judge.start_tick = 0;
 	for (int i = 0; i < 8; i++) {
 		judge.nearest[i] = NULL;
 		judge.delta[i] = 0;
 	}
-	struct Object *note1 = controller_add(
-		&appstate.controller,
-		out1,
-		(struct ObjVtable){.handle_event = noteobj_handle_event,
-	                       .tick = noteobj_tick,
-	                       .render = noteobj_render}
-	);
-	struct Object *note2 = controller_add(
-		&appstate.controller,
-		out2,
-		(struct ObjVtable){.handle_event = noteobj_handle_event,
-	                       .tick = noteobj_tick,
-	                       .render = noteobj_render}
-	);
-	struct Object *judgement = controller_add(
+
+	struct Chart chart;
+	struct ChartPlayer player;
+	chart.n_notes = 4;
+	chart.notes = notes;
+	player.chart = &chart;
+	player.next_note = 0;
+	player.judge = controller_add(
 		&appstate.controller,
 		&judge,
 		(struct ObjVtable){.tick = judgement_tick, .render = judgement_render}
 	);
-	// object_register_signal(note1, judgement, "hit", judgement_hit_cb);
-	// object_register_signal(note2, judgement, "hit", judgement_hit_cb);
-	object_register_signal(judgement, note1, "hit", judgement_note_hit_cb);
-	object_register_signal(judgement, note2, "hit", judgement_note_hit_cb);
+	controller_add(
+		&appstate.controller,
+		&player,
+		(struct ObjVtable){.tick = chartplayer_tick}
+	);
 
 	/* Main loop. */
 	int result = 0;

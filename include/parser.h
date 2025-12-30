@@ -43,7 +43,11 @@
  * @param config Appstate configuration, necessary to prepare noteobj
  * @return Pointer to a NoteObj.
  */
-struct NoteObj *
-parse_line(const char *line, struct Config config);
+void
+parse_line(
+	struct NoteObjRepr *out,
+	const char *line,
+	const struct Config config
+);
 
 #endif // CAPR_PARSER_H
