@@ -2,6 +2,7 @@
 #define INCLUDE_APPSTATE_H
 
 #include <SDL3/SDL_render.h>
+#include <SDL3_mixer/SDL_mixer.h>
 
 #include "config.h"
 #include "controller.h"
@@ -25,6 +26,7 @@ struct Appstate {
 
 	SDL_Window *sdl_window;
 	SDL_Renderer *sdl_renderer;
+	MIX_Mixer *sdl_mixer;
 	struct Controller controller;
 
 	struct AllSprites sprites;

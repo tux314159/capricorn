@@ -30,6 +30,8 @@ main(int argc, char *argv[])
 		SDL_Log("Couldn't initialise SDL: %s", SDL_GetError());
 		return SDL_APP_FAILURE;
 	}
+	appstate.sdl_mixer =
+		MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, NULL);
 
 	SDL_DisplayID dispId = 0;
 	{
@@ -128,14 +130,12 @@ main(int argc, char *argv[])
 		);
 	}
 
-	/* See comment of parse_line. */
 	struct NoteObjRepr notes[4];
 	parse_line(notes, "n,2200,1,1,2", appstate.config);
 	parse_line(notes + 1, "n,2200,1,3,3", appstate.config);
 	parse_line(notes + 2, "n,3300,1,3,2", appstate.config);
 	parse_line(notes + 3, "n,3300,1,2,3", appstate.config);
 	struct Judgement judge;
-	judge.start_tick = 0;
 	for (int i = 0; i < 8; i++) {
 		judge.nearest[i] = NULL;
 		judge.delta[i] = 0;
@@ -147,16 +147,25 @@ main(int argc, char *argv[])
 	chart.notes = notes;
 	player.chart = &chart;
 	player.next_note = 0;
-	player.judge = controller_add(
+	player.start_tick = 0;
+	struct Object *player_obj = controller_add(
 		&appstate.controller,
-		&judge,
-		(struct ObjVtable){.tick = judgement_tick, .render = judgement_render}
-	);
-	controller_add(
-		&appstate.controller,
+		NULL,
 		&player,
 		(struct ObjVtable){.tick = chartplayer_tick}
 	);
+	player.judge = controller_add(
+		&appstate.controller,
+		player_obj,
+		&judge,
+		(struct ObjVtable){.tick = judgement_tick, .render = judgement_render}
+	);
+	MIX_Audio *audio = MIX_LoadAudio(
+		appstate.sdl_mixer,
+		"assets/monkeys_spinning_monkeys.mp3",
+		true
+	);
+	MIX_PlayAudio(appstate.sdl_mixer, audio);
 
 	/* Main loop. */
 	int result = 0;
@@ -168,7 +177,6 @@ main(int argc, char *argv[])
 			controller_handle_event(&appstate.controller, &ev);
 		}
 
-		// SDL_Delay(26); /* artificial delay */
 		do {
 			const SDL_FRect playfield = {.h = 640, .w = 640, .x = 0, .y = 0};
 			controller_tick(&appstate.controller);
@@ -181,8 +189,8 @@ main(int argc, char *argv[])
 	}
 
 terminate:
-	SDL_Quit();
 	MIX_Quit();
+	SDL_Quit();
 
 	return 0;
 }

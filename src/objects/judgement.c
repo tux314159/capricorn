@@ -1,7 +1,10 @@
-#include "objects/judgement.h"
-#include "appstate.h"
-#include "objects/noteobj.h"
 #include <stdio.h>
+
+#include "appstate.h"
+#include "objects/chartplayer.h"
+#include "objects/judgement.h"
+#include "objects/noteobj.h"
+#include "util.h"
 
 /* Signal handlers. */
 
@@ -13,8 +16,10 @@ judgement_note_hit_cb(void **judge_, void **note_, void *data_)
 	struct Judgement *judge = *judge_;
 	struct NoteObj *note = *note_;
 	struct Appstate *st = ctrl_get_appstate(judge_);
-	uint64_t time =
-		1000 * (double)(st->tick - judge->start_tick) / st->config.target_fps;
+	struct ChartPlayer *player =
+		ctrl_get_parent(judge_) ? *ctrl_get_parent(judge_) : NULL;
+	uint64_t start_tick = player ? player->start_tick : 0;
+	uint64_t time = ticks_to_ms(st->tick - start_tick, st->config.target_fps);
 	printf("%lu\n", DIFF(time, note->targ_time));
 	uint64_t delta = DIFF(time, note->targ_time);
 	if (delta <= JUDGEMENT_BUFFER_BAD &&

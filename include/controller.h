@@ -5,7 +5,7 @@
 #include <stddef.h>
 #define CONTROLLER_MAX_OBJ 512
 #define OBJECT_MAX_SIGNAL 8 /* probably have to increase this in the future */
-#define SIGNAL_NAME_MAX 8
+#define SIGNAL_NAME_MAX 16
 
 struct ObjVtable {
 	void (*handle_event)(void **obj, SDL_Event *ev);
@@ -29,6 +29,7 @@ struct ObjSignalReg {
 
 struct Object {
 	void *obj; /* must be first field for some (legal!) punning :) */
+	struct Object *parent; /* todo: maybe implement some machinery */
 	struct ObjVtable vtable;
 	struct Controller *ctx; /* the context holding this element */
 	struct ObjSignalReg *sig_callbacks[OBJECT_MAX_SIGNAL];
@@ -54,7 +55,12 @@ void
 controller_handle_event(struct Controller *ctx, SDL_Event *ev);
 
 struct Object *
-controller_add(struct Controller *ctx, void *obj, struct ObjVtable vtable);
+controller_add(
+	struct Controller *ctx,
+	struct Object *parent,
+	void *obj,
+	struct ObjVtable vtable
+);
 
 void
 controller_tick(struct Controller *ctx);
@@ -81,5 +87,8 @@ ctrl_destroy_object(void **obj_);
 
 struct Appstate *
 ctrl_get_appstate(void **obj_);
+
+void **
+ctrl_get_parent(void **obj_);
 
 #endif

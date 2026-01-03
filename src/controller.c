@@ -1,8 +1,8 @@
 #include <assert.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include "controller.h"
+#include "util.h"
 
 void
 controller_init(struct Controller *ctx, void *appstate)
@@ -16,7 +16,12 @@ controller_init(struct Controller *ctx, void *appstate)
 }
 
 struct Object *
-controller_add(struct Controller *ctx, void *obj, struct ObjVtable vtable)
+controller_add(
+	struct Controller *ctx,
+	struct Object *parent,
+	void *obj,
+	struct ObjVtable vtable
+)
 {
 	struct Object *robj = ctx->prev_slot;
 	while (robj->in_use) {
@@ -33,6 +38,7 @@ controller_add(struct Controller *ctx, void *obj, struct ObjVtable vtable)
 	ctx->objs = robj;
 
 	robj->obj = obj;
+	robj->parent = parent;
 	robj->vtable = vtable;
 	robj->ctx = ctx;
 	for (int i = 0; i < OBJECT_MAX_SIGNAL; i++)
@@ -100,7 +106,7 @@ object_register_signal(
 	if (reg)
 		obj->ctx->free_sigs = obj->ctx->free_sigs->next_free;
 	else
-		reg = malloc(sizeof(*reg));
+		reg = xmalloc(sizeof(*reg));
 	strncpy(reg->sig_name, sig_name, SIGNAL_NAME_MAX);
 	reg->obj = obj;
 	reg->cb = cb;
@@ -142,14 +148,14 @@ ctrl_destroy_object(void **obj_)
 	for (struct ObjSignalReg *p = obj->sig_registered; p; p = p->next_by_obj) {
 		if (p->prev) {
 			p->prev->next = p->next;
+			if (p->next)
+				p->next->prev = p->prev;
+			p->next_free = obj->ctx->free_sigs;
+			obj->ctx->free_sigs = p;
 		} else {
-			p->enabled = false; /* ugly hack */
+			p->enabled = false; /* first one never gets deleted */
 			continue;
 		}
-		if (p->next)
-			p->next->prev = p->prev;
-		p->next_free = obj->ctx->free_sigs;
-		obj->ctx->free_sigs = p;
 	}
 }
 
@@ -158,4 +164,14 @@ ctrl_get_appstate(void **obj_)
 {
 	struct Object *obj = (struct Object *)obj_;
 	return obj->ctx->appstate;
+}
+
+void **
+ctrl_get_parent(void **obj_)
+{
+	struct Object *obj = (struct Object *)obj_;
+	if (obj->parent)
+		return &obj->parent->obj;
+	else
+		return NULL;
 }

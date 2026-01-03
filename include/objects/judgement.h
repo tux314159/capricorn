@@ -9,7 +9,6 @@
 #define JUDGEMENT_BUFFER_BAD 100
 
 struct Judgement {
-	uint64_t start_tick;
 	struct NoteObj *nearest[8];
 	uint64_t delta[8];
 };

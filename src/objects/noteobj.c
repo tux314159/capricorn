@@ -84,7 +84,7 @@ noteobj_handle_event(void **note_, SDL_Event *ev)
 	if (lane != note->targ_lane)
 		return;
 
-	object_emit_signal(note_, "hit", NULL);
+	object_emit_signal(note_, "note:hit", NULL);
 }
 
 void

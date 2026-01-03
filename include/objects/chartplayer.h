@@ -11,6 +11,7 @@ struct Chart {
 struct ChartPlayer {
 	struct Chart *chart;
 	size_t next_note; /* next note to play */
+	uint64_t start_tick;
 	struct Object *judge;
 };
 
