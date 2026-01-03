@@ -1,8 +1,6 @@
-#include <stdio.h>
-
+#include "objects/judgement.h"
 #include "appstate.h"
 #include "objects/chartplayer.h"
-#include "objects/judgement.h"
 #include "objects/noteobj.h"
 #include "util.h"
 
@@ -10,6 +8,14 @@
 
 #define DIFF(a, b) ((a) > (b) ? (a) - (b) : (b) - (a))
 
+/*
+ * All notes will emit this on keypress. Find the nearest note to judge.
+ * Note [Judgement keypress handling]
+ * ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ * By right, the judgement line should be the one detecting keypresses,
+ * and asking for notes, but this gives a convenient way to enumerate all
+ * notes, since we don't really have a list of live notes anywhere.
+ */
 bool
 judgement_note_hit_cb(void **judge_, void **note_, void *data_)
 {
@@ -20,7 +26,6 @@ judgement_note_hit_cb(void **judge_, void **note_, void *data_)
 		ctrl_get_parent(judge_) ? *ctrl_get_parent(judge_) : NULL;
 	uint64_t start_tick = player ? player->start_tick : 0;
 	uint64_t time = ticks_to_ms(st->tick - start_tick, st->config.target_fps);
-	printf("%lu\n", DIFF(time, note->targ_time));
 	uint64_t delta = DIFF(time, note->targ_time);
 	if (delta <= JUDGEMENT_BUFFER_BAD &&
 	    (!judge->nearest[note->targ_lane] ||

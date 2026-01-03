@@ -63,28 +63,50 @@ noteobj_from_repr(
 void
 noteobj_handle_event(void **note_, SDL_Event *ev)
 {
+	/* Keypresses are handled here. See [Judgement keypress handling] */
 	struct NoteObj *note = *note_;
 	int lane = -1;
 	if (note->hit)
 		return;
-	if (ev->type == SDL_EVENT_KEY_DOWN) {
+	if (ev->type == SDL_EVENT_KEY_DOWN || ev->type == SDL_EVENT_KEY_UP) {
 		if (ev->key.repeat)
 			return;
 		switch (ev->key.key) {
-		case SDLK_F:
+		case SDLK_A:
+			lane = 0;
+			break;
+		case SDLK_S:
+			lane = 1;
+			break;
+		case SDLK_D:
 			lane = 2;
 			break;
-		case SDLK_J:
+		case SDLK_F:
 			lane = 3;
 			break;
+		case SDLK_J:
+			lane = 4;
+			break;
+		case SDLK_K:
+			lane = 5;
+			break;
+		case SDLK_L:
+			lane = 6;
+			break;
+		case SDLK_SEMICOLON:
+			lane = 7;
+			break;
 		}
-	} else if (ev->type == SDL_EVENT_KEY_UP) {
 	}
 
 	if (lane != note->targ_lane)
 		return;
 
-	object_emit_signal(note_, "note:hit", NULL);
+	if (ev->type == SDL_EVENT_KEY_DOWN) {
+		object_emit_signal(note_, "note:hit", NULL);
+	} else if (ev->type == SDL_EVENT_KEY_UP) {
+		object_emit_signal(note_, "note:rel", NULL);
+	}
 }
 
 void

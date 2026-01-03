@@ -47,7 +47,6 @@ main(int argc, char *argv[])
 			);
 			return SDL_APP_FAILURE;
 		} else {
-			// TODO: This
 			SDL_Log(
 				"Number of displays: %d;\n"
 				"Multi-display handling has not been implemented.",
@@ -96,13 +95,13 @@ main(int argc, char *argv[])
 	                                  .noteobj_ttl = 2200,
 	                                  .judgement_pos =
 	                                      {
+											  {40, 500},
 											  {120, 580},
 											  {200, 580},
 											  {280, 580},
 											  {360, 580},
 											  {440, 580},
 											  {520, 580},
-											  {40, 500},
 											  {600, 500},
 										  },
 	                                  .note_spawn = {320, 120}};
@@ -131,10 +130,10 @@ main(int argc, char *argv[])
 	}
 
 	struct NoteObjRepr notes[4];
-	parse_line(notes, "n,2200,1,1,2", appstate.config);
-	parse_line(notes + 1, "n,2200,1,3,3", appstate.config);
-	parse_line(notes + 2, "n,3300,1,3,2", appstate.config);
-	parse_line(notes + 3, "n,3300,1,2,3", appstate.config);
+	parse_line(notes, "n,2200,1,1,3", appstate.config);
+	parse_line(notes + 1, "n,2200,1,3,4", appstate.config);
+	parse_line(notes + 2, "n,3300,1,3,3", appstate.config);
+	parse_line(notes + 3, "n,3300,1,2,4", appstate.config);
 	struct Judgement judge;
 	for (int i = 0; i < 8; i++) {
 		judge.nearest[i] = NULL;
