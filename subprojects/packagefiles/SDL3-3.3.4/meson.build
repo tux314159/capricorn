@@ -298,17 +298,21 @@ elif host_machine.subsystem() == 'macos'
   cdata.set('SDL_FSOPS_POSIX', 1)
   cdata.set('SDL_SENSOR_DUMMY', 1)
   cdata.set('SDL_POWER_MACOSX', 1)
+  cdata.set('SDL_AUDIO_DRIVER_COREAUDIO', 1)
   cdata.set('SDL_VIDEO_RENDER_GPU', 1)
   cdata.set('SDL_GPU_VULKAN', 1)
   cdata.set('SDL_GPU_METAL', 1)
   cdata.set('SDL_VIDEO_VULKAN', 1)
   cdata.set('SDL_VIDEO_METAL', 1)
+  cdata.set('SDL_VIDEO_DRIVER_COCOA', 1)
   cdata.set('SDL_VIDEO_RENDER_VULKAN', 1)
   cdata.set('SDL_XINPUT', 1)
   cdata.set('SDL_TIMER_UNIX', 1)
   sdl_deps += dependency(
     'appleframeworks',
     modules: [
+      'AudioToolbox',
+      'AVFoundation',
       'CoreFoundation',
       'Cocoa',
       'CoreAudio',

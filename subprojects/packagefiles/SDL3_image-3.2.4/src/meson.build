@@ -1,5 +1,5 @@
 img_src = files(
-  'IMG.c',  # don't know why this isn't included
+  'IMG.c',
   'IMG_avif.c',
   'IMG_bmp.c',
   'IMG_gif.c',
@@ -21,3 +21,7 @@ img_src = files(
   'IMG_xv.c',
   'IMG_xxx.c',
 )
+
+if host_machine.system == 'darwin'
+  img_src += files('IMG_ImageIO.m')
+endif
