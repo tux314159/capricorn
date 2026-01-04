@@ -11,6 +11,7 @@ chartplayer_tick(void **player_)
 {
 	struct ChartPlayer *player = *player_;
 	struct Appstate *st = ctrl_get_appstate(player_);
+	/* Notes must be in order of spawn! */
 	while (player->next_note < player->chart->n_notes &&
 	       st->tick ==
 	           player->start_tick +

@@ -26,9 +26,11 @@ struct NoteObj {
 	double pos_y;
 	double vel_x;
 	double vel_y;
-	uint64_t targ_time;
 	int targ_lane;
+	uint64_t targ_time;
+	uint64_t hit_delta;
 	bool hit;
+	bool missed;
 };
 
 void

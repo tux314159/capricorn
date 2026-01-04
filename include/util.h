@@ -4,6 +4,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define DIFF(a, b) ((a) > (b) ? (a) - (b) : (b) - (a))
+
 void *
 xmalloc(size_t size);
 

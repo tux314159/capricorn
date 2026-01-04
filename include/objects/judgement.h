@@ -8,6 +8,12 @@
 #define JUDGEMENT_BUFFER_GOOD 83
 #define JUDGEMENT_BUFFER_BAD 100
 
+enum JudgementType {
+	JUDGEMENT_BAD = 0,
+	JUDGEMENT_GOOD,
+	JUDGEMENT_PERFECT
+};
+
 struct Judgement {
 	struct NoteObj *nearest[8];
 	uint64_t delta[8];

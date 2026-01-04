@@ -9,7 +9,9 @@
 
 struct AllSprites {
 	SDL_Texture *obj_primary;
+	SDL_Texture *obj_primary_miss;
 	SDL_Texture *obj_secondary;
+	SDL_Texture *obj_secondary_miss;
 };
 
 /* Only for use by the actual main loop. */

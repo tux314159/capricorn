@@ -109,26 +109,14 @@ main(int argc, char *argv[])
 	appstate.sdl_window = window;
 	appstate.sdl_renderer = renderer;
 	controller_init(&appstate.controller, &appstate);
-	appstate.sprites.obj_primary =
-		IMG_LoadTexture(renderer, "assets/hit_object.png");
-	if (appstate.sprites.obj_primary == NULL) {
-		SDL_Log(
-			"Unable to load texture: obj_primary;\n"
-			"%s",
-			SDL_GetError()
-		);
-	}
-
-	appstate.sprites.obj_secondary =
-		IMG_LoadTexture(renderer, "assets/receiver.png");
-	if (appstate.sprites.obj_secondary == NULL) {
-		SDL_Log(
-			"Unable to load texture: obj_secondary;\n"
-			"%s",
-			SDL_GetError()
-		);
-	}
-
+	appstate.sprites = (struct AllSprites){
+		.obj_primary = IMG_LoadTexture(renderer, "assets/hit_object.png"),
+		.obj_secondary = IMG_LoadTexture(renderer, "assets/receiver.png"),
+		.obj_primary_miss = IMG_LoadTexture(renderer, "assets/hit_object.png"),
+		.obj_secondary_miss = IMG_LoadTexture(renderer, "assets/receiver.png"),
+	};
+	SDL_SetTextureAlphaMod(appstate.sprites.obj_primary_miss, 100);
+	SDL_SetTextureAlphaMod(appstate.sprites.obj_secondary_miss, 100);
 	struct NoteObjRepr notes[4];
 	parse_line(notes, "n,2200,1,1,3", appstate.config);
 	parse_line(notes + 1, "n,2200,1,3,4", appstate.config);
@@ -179,7 +167,7 @@ main(int argc, char *argv[])
 		do {
 			const SDL_FRect playfield = {.h = 640, .w = 640, .x = 0, .y = 0};
 			controller_tick(&appstate.controller);
-			SDL_SetRenderDrawColor(appstate.sdl_renderer, 69, 42, 128, 255);
+			SDL_SetRenderDrawColor(appstate.sdl_renderer, 8, 12, 30, 255);
 			SDL_RenderFillRect(appstate.sdl_renderer, &playfield);
 			controller_render(&appstate.controller);
 			SDL_RenderPresent(appstate.sdl_renderer);

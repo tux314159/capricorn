@@ -1,8 +1,12 @@
 #include <SDL3/SDL_rect.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 #include "appstate.h"
+#include "objects/chartplayer.h"
+#include "objects/judgement.h"
 #include "objects/noteobj.h"
+#include "util.h"
 
 void
 noteobj_from_repr(
@@ -53,9 +57,11 @@ noteobj_from_repr(
 	dst->pos_y = config->note_spawn.y;
 	dst->vel_x = (right ? 1 : -1) * spd_x;
 	dst->vel_y = (down ? 1 : -1) * spd_y;
-	dst->targ_time = src->targ_time;
 	dst->targ_lane = src->targ_lane;
-	dst->hit = 0;
+	dst->targ_time = src->targ_time;
+	dst->hit_delta = 1ULL << 63;
+	dst->hit = false;
+	dst->missed = false;
 }
 
 /* Implementing Object. */
@@ -65,9 +71,10 @@ noteobj_handle_event(void **note_, SDL_Event *ev)
 {
 	/* Keypresses are handled here. See [Judgement keypress handling] */
 	struct NoteObj *note = *note_;
-	int lane = -1;
-	if (note->hit)
+	if (note->hit || note->hit_delta > JUDGEMENT_BUFFER_BAD)
 		return;
+
+	int lane = -1;
 	if (ev->type == SDL_EVENT_KEY_DOWN || ev->type == SDL_EVENT_KEY_UP) {
 		if (ev->key.repeat)
 			return;
@@ -115,6 +122,13 @@ noteobj_tick(void **note_)
 	struct NoteObj *note = *note_;
 	struct Appstate *st = ctrl_get_appstate(note_);
 
+	struct ChartPlayer *player =
+		ctrl_get_parent(note_) ? *ctrl_get_parent(note_) : NULL;
+	uint64_t start_tick = player ? player->start_tick : 0;
+	uint64_t time =
+		ticks_to_ms(st->tick - start_tick + 1, st->config.target_fps);
+	note->hit_delta = DIFF(time, note->targ_time);
+
 	if (note->hit)
 		ctrl_destroy_object(note_);
 
@@ -125,6 +139,9 @@ noteobj_tick(void **note_)
 		note->vel_y = -note->vel_y;
 	note->pos_x += note->vel_x;
 	note->pos_y += note->vel_y;
+
+	if (note->hit_delta > JUDGEMENT_BUFFER_BAD && time > note->targ_time)
+		note->missed = true;
 	return;
 }
 
@@ -143,10 +160,12 @@ noteobj_render(void **note_)
 	SDL_Texture *sprite;
 	switch (note->type) {
 	case NOTEOBJ_PRIMARY:
-		sprite = st->sprites.obj_primary;
+		sprite = !note->missed ? st->sprites.obj_primary
+							   : st->sprites.obj_primary_miss;
 		break;
 	case NOTEOBJ_SECONDARY:
-		sprite = st->sprites.obj_secondary;
+		sprite = !note->missed ? st->sprites.obj_secondary
+							   : st->sprites.obj_secondary_miss;
 		break;
 	}
 	SDL_RenderTexture(st->sdl_renderer, sprite, NULL, &rect);

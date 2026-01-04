@@ -126,7 +126,6 @@ object_emit_signal(void **obj_, char sig_name[], void *data)
 {
 	struct Object *obj = (struct Object *)obj_;
 	struct ObjSignalReg **cbs = _find_signal_cbs(obj, sig_name);
-	assert(cbs);
 	int resp = 0;
 	for (struct ObjSignalReg *cb = *cbs; cb; cb = cb->next)
 		if (cb->enabled)
