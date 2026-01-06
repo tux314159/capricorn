@@ -40,5 +40,11 @@ chartplayer_tick(void **player_)
 			"note:hit",
 			judgement_note_hit_cb
 		);
+		object_register_signal(
+			player->judge,
+			note,
+			"note:rel",
+			judgement_note_rel_cb
+		);
 	}
 }

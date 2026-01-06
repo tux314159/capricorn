@@ -104,33 +104,32 @@ main(int argc, char *argv[])
 											  {520, 580},
 											  {600, 500},
 										  },
-	                                  .note_spawn = {320, 120}};
+	                                  .note_tap_spawn = {320, 120}};
 	appstate.tick = 0;
 	appstate.sdl_window = window;
 	appstate.sdl_renderer = renderer;
 	controller_init(&appstate.controller, &appstate);
 	appstate.sprites = (struct AllSprites){
-		.obj_primary = IMG_LoadTexture(renderer, "assets/hit_object.png"),
-		.obj_secondary = IMG_LoadTexture(renderer, "assets/receiver.png"),
-		.obj_primary_miss = IMG_LoadTexture(renderer, "assets/hit_object.png"),
-		.obj_secondary_miss = IMG_LoadTexture(renderer, "assets/receiver.png"),
+		.obj_tap = IMG_LoadTexture(renderer, "assets/hit_object.png"),
+		.obj_hold = IMG_LoadTexture(renderer, "assets/receiver.png"),
+		.obj_tap_miss = IMG_LoadTexture(renderer, "assets/hit_object.png"),
+		.obj_hold_miss = IMG_LoadTexture(renderer, "assets/receiver.png"),
 	};
-	SDL_SetTextureAlphaMod(appstate.sprites.obj_primary_miss, 100);
-	SDL_SetTextureAlphaMod(appstate.sprites.obj_secondary_miss, 100);
-	struct NoteObjRepr notes[4];
+	SDL_SetTextureAlphaMod(appstate.sprites.obj_tap_miss, 100);
+	SDL_SetTextureAlphaMod(appstate.sprites.obj_hold_miss, 100);
+	struct NoteObjRepr notes[5];
 	parse_line(notes, "n,2200,1,1,3", appstate.config);
 	parse_line(notes + 1, "n,2200,1,3,4", appstate.config);
 	parse_line(notes + 2, "n,3300,1,3,3", appstate.config);
 	parse_line(notes + 3, "n,3300,1,2,4", appstate.config);
+	parse_line(notes + 4, "h,4400,1,2,2,1100", appstate.config);
 	struct Judgement judge;
-	for (int i = 0; i < 8; i++) {
-		judge.nearest[i] = NULL;
-		judge.delta[i] = 0;
-	}
+	for (int i = 0; i < 8; i++)
+		judge.oldest[i] = NULL;
 
 	struct Chart chart;
 	struct ChartPlayer player;
-	chart.n_notes = 4;
+	chart.n_notes = 5;
 	chart.notes = notes;
 	player.chart = &chart;
 	player.next_note = 0;
@@ -191,7 +190,6 @@ ensure_framerate(struct Appstate *st)
 
 	if (st->_p.total_delay > nspf) {
 		st->_p.total_delay -= nspf;
-		puts("frame skipped");
 		return 1; /* skip this frame */
 	}
 

@@ -6,8 +6,8 @@
 #include "config.h"
 
 enum NoteObjType {
-	NOTEOBJ_PRIMARY = 1,
-	NOTEOBJ_SECONDARY,
+	NOTEOBJ_TAP = 1,
+	NOTEOBJ_HOLD,
 };
 
 /* A note just deserialised from a chart. */
@@ -15,6 +15,7 @@ struct NoteObjRepr {
 	enum NoteObjType type;
 	int quadrant;  /* 0 is top left, proceed clockwise */
 	int n_bounces; /* only off the side! */
+	int duration;  /* for hold notes only */
 	int targ_time;
 	int targ_lane;
 };
@@ -26,10 +27,12 @@ struct NoteObj {
 	double pos_y;
 	double vel_x;
 	double vel_y;
-	int targ_lane;
-	uint64_t targ_time;
-	uint64_t hit_delta;
+	int duration;
+	int targ_time;
+	int lane;
+	int hit_delta;
 	bool hit;
+	bool hold_done;
 	bool missed;
 };
 

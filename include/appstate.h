@@ -8,10 +8,10 @@
 #include "controller.h"
 
 struct AllSprites {
-	SDL_Texture *obj_primary;
-	SDL_Texture *obj_primary_miss;
-	SDL_Texture *obj_secondary;
-	SDL_Texture *obj_secondary_miss;
+	SDL_Texture *obj_tap;
+	SDL_Texture *obj_tap_miss;
+	SDL_Texture *obj_hold;
+	SDL_Texture *obj_hold_miss;
 };
 
 /* Only for use by the actual main loop. */

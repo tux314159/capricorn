@@ -12,7 +12,7 @@ struct Config {
 	int noteobj_radius;         /* radius of a primary note object */
 	int noteobj_ttl;            /* time from spawn to reaching judgement area */
 	SDL_Point judgement_pos[8]; /* positions of all judgement areas */
-	SDL_Point note_spawn;       /* position of note spawn point */
+	SDL_Point note_tap_spawn;   /* position of note spawn point */
 };
 
 #endif

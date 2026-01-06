@@ -15,12 +15,14 @@ enum JudgementType {
 };
 
 struct Judgement {
-	struct NoteObj *nearest[8];
-	uint64_t delta[8];
+	struct NoteObj *oldest[8]; /* nearest note for lane */
 };
 
 bool
 judgement_note_hit_cb(void **judge_, void **note_, void *data_);
+
+bool
+judgement_note_rel_cb(void **judge_, void **note_, void *data_);
 
 void
 judgement_tick(void **judgement);

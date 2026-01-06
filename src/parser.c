@@ -12,7 +12,6 @@ parse_line(
 	const struct Config config
 )
 {
-	/* If anything is initialised, everything else is initialised to 0. */
 	if (line == NULL)
 		SDL_Log("Invalid line input.");
 
@@ -23,6 +22,7 @@ parse_line(
 		break;
 
 	case 'n':
+		out->type = NOTEOBJ_TAP;
 		sscanf(
 			line + 2,
 			"%d,%d,%d,%d\n",
@@ -31,31 +31,21 @@ parse_line(
 			&out->n_bounces,
 			&out->targ_lane
 		);
-
-		if (out->targ_lane > 5) {
-			out->type = NOTEOBJ_SECONDARY;
-		} else {
-			out->type = NOTEOBJ_PRIMARY;
-		}
+		out->duration = 0;
 		break;
 
-#ifdef HOLD_NOTE_IMPLEMENTED
 	case 'h':
+		out->type = NOTEOBJ_HOLD;
 		sscanf(
 			line + 2,
 			"%d,%d,%d,%d,%d\n",
-			&result_repr.targ_time,
-			&result_repr.quadrant,
-			&result_repr.n_bounces,
-			&result_repr.targ_lane,
-			&result_repr.duration
+			&out->targ_time,
+			&out->quadrant,
+			&out->n_bounces,
+			&out->targ_lane,
+			&out->duration
 		);
-
-		if (result->targ_lane > 5) {
-			result->type = NOTEOBJ_SECONDARY;
-		}
 		break;
-#endif
 
 	default:
 		break;
