@@ -22,6 +22,6 @@ img_src = files(
   'IMG_xxx.c',
 )
 
-if host_machine.system == 'darwin'
+if host_machine.system() == 'darwin'
   img_src += files('IMG_ImageIO.m')
 endif

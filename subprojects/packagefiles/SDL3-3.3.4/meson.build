@@ -318,12 +318,14 @@ elif host_machine.subsystem() == 'macos'
       'CoreAudio',
       'CoreGraphics',
       'CoreHaptics',
+      'Carbon',
       'GameController',
       'ForceFeedback',
       'IOKit',
       'Foundation',
       'QuartzCore',
       'Metal',
+      'UniformTypeIdentifiers',
     ],
   )
 else
@@ -369,5 +371,4 @@ sdl3_dep = declare_dependency(
   include_directories: 'include',
   link_with: sdl_lib,
 )
-
 
