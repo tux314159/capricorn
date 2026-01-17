@@ -1,4 +1,5 @@
 #include <SDL3/SDL_rect.h>
+#include <assert.h>
 #include <stdlib.h>
 
 #include "appstate.h"
@@ -57,13 +58,15 @@ noteobj_from_repr(
 		dst->pos_y = config->note_tap_spawn.y;
 		dst->vel_x = (right ? 1 : -1) * spd_x;
 		dst->vel_y = (down ? 1 : -1) * spd_y;
-	} else {
+	} else if (src->type == NOTEOBJ_HOLD) {
 		SDL_Point targ = config->judgement_pos[src->targ_lane];
 		dst->pos_x = targ.x;
 		dst->pos_y = -config->noteobj_radius;
 		dst->vel_x = 0;
 		dst->vel_y = 1000.0 * (targ.y + config->noteobj_radius) /
 			(config->noteobj_ttl * config->target_fps);
+	} else {
+		assert(false);
 	}
 
 	dst->type = src->type;
@@ -74,6 +77,20 @@ noteobj_from_repr(
 	dst->hit = false;
 	dst->hold_done = false;
 	dst->missed = false;
+}
+
+bool
+noteobj_still_visible(struct NoteObj *note, struct Config *config)
+{
+	int edge = config->game_area_h + config->noteobj_radius;
+	if (note->type == NOTEOBJ_TAP)
+		return note->pos_y < edge;
+	else if (note->type == NOTEOBJ_HOLD)
+		return note->pos_y -
+			note->vel_y * ms_to_ticks(note->duration, config->target_fps) <
+			edge;
+	else
+		assert(false);
 }
 
 /* Implementing Object. */
@@ -138,6 +155,9 @@ noteobj_tick(void **note_)
 	int start_tick = player ? player->start_tick : 0;
 	int time = ticks_to_ms(st->tick - start_tick + 1, st->config.target_fps);
 	note->hit_delta = abs(time - note->targ_time);
+
+	if (!noteobj_still_visible(note, &st->config))
+		ctrl_destroy_object(note_);
 
 	if ((note->type == NOTEOBJ_TAP && note->hit) ||
 	    (note->type == NOTEOBJ_HOLD && note->hold_done))
