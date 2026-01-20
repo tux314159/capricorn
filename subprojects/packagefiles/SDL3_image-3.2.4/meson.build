@@ -7,7 +7,7 @@ img_deps = [
 
 img_args = ['-DLOAD_PNG', '-DLOAD_JPEG', '-DUSE_STBIMAGE']
 
-if host_machine.system == 'darwin'
+if host_machine.system() == 'darwin'
   add_languages('objc', native: false)
   framework_modules = [
     'Foundation',
