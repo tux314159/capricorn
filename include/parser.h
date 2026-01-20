@@ -1,7 +1,13 @@
-#ifndef CAPR_PARSER_H
-#define CAPR_PARSER_H
+#ifndef PARSER_H
+#define PARSER_H
 #include "config.h"
+#include "objects/chartplayer.h"
 #include "objects/noteobj.h"
+
+/* All pointer fields are allocated inside this routine. Only the output pointer
+ * itself is not allocated. */
+int
+parse_chart(struct Chart *chart, const char *in);
 
 /**
  * Parse line of noteobj representation
@@ -50,4 +56,4 @@ parse_line(
 	const struct Config config
 );
 
-#endif // CAPR_PARSER_H
+#endif

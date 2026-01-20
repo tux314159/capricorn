@@ -4,6 +4,7 @@
 #include "objects/noteobj.h"
 
 struct Chart {
+	char *title;
 	size_t n_notes;
 	struct NoteObjRepr *notes;
 };

@@ -1,9 +1,34 @@
 #include <SDL3/SDL.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 #include "objects/noteobj.h"
 #include "parser.h"
+
+int
+parse_chart(struct Chart *chart, const char *in)
+{
+	const char *p = in, *c = in;
+	chart->title = NULL;
+	while (*c) {
+		do {
+			c++;
+		} while (*c && *c != '\n');
+		size_t sz = p - c;
+
+		if (!chart->title) { /* hack to see if first line lol */
+			if (sz - 1 < sizeof("CHART"))
+				return 1;
+			chart->title = malloc(sz);
+			memcpy(chart->title, p, sz - 1);
+			chart->title[sz - 1] = '\0';
+		} else {
+		}
+		p = ++c;
+	}
+	return 0;
+}
 
 void
 parse_line(
@@ -12,20 +37,12 @@ parse_line(
 	const struct Config config
 )
 {
-	if (line == NULL)
-		SDL_Log("Invalid line input.");
-
 	switch (line[0]) {
-	case '#':
-	case '\0':
-		SDL_Log("Invalid line input.");
-		break;
-
-	case 'n':
+	case 'N':
 		out->type = NOTEOBJ_TAP;
 		sscanf(
-			line + 2,
-			"%d,%d,%d,%d\n",
+			line,
+			"N %d %d %d %d\n",
 			&out->targ_time,
 			&out->quadrant,
 			&out->n_bounces,
@@ -34,16 +51,16 @@ parse_line(
 		out->duration = 0;
 		break;
 
-	case 'h':
+	case 'H':
 		out->type = NOTEOBJ_HOLD;
 		sscanf(
-			line + 2,
-			"%d,%d,%d,%d,%d\n",
+			line,
+			"H %d %d %d %d %d\n",
 			&out->targ_time,
+			&out->duration,
 			&out->quadrant,
 			&out->n_bounces,
-			&out->targ_lane,
-			&out->duration
+			&out->targ_lane
 		);
 		break;
 
