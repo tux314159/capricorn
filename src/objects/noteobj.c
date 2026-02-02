@@ -1,5 +1,6 @@
 #include <SDL3/SDL_rect.h>
 #include <assert.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 #include "appstate.h"
@@ -73,7 +74,7 @@ noteobj_from_repr(
 	dst->duration = src->duration;
 	dst->targ_time = src->targ_time;
 	dst->lane = src->targ_lane;
-	dst->hit_delta = 1 << 31;
+	dst->hit_delta = 1 << 30;
 	dst->hit = false;
 	dst->hold_done = false;
 	dst->missed = false;

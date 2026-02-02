@@ -2,9 +2,10 @@
 #define INCLUDE_CHARTPLAYER_H
 
 #include "objects/noteobj.h"
+#include "simpleds.h"
 
 struct Chart {
-	char *title;
+	Str title;
 	size_t n_notes;
 	struct NoteObjRepr *notes;
 };
@@ -12,7 +13,7 @@ struct Chart {
 struct ChartPlayer {
 	struct Chart *chart;
 	size_t next_note; /* next note to play */
-	uint64_t start_tick;
+	int start_tick;
 	struct Object *judge;
 };
 

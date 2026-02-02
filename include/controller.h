@@ -28,8 +28,8 @@ struct ObjSignalReg {
 };
 
 struct Object {
-	void *obj; /* must be first field for some (legal!) punning :) */
-	struct Object *parent; /* todo: maybe implement some machinery */
+	void *obj;     /* must be first field for some (legal!) punning :) */
+	void **parent; /* todo: maybe implement some machinery */
 	struct ObjVtable vtable;
 	struct Controller *ctx; /* the context holding this element */
 	struct ObjSignalReg *sig_callbacks[OBJECT_MAX_SIGNAL];
@@ -57,7 +57,7 @@ controller_handle_event(struct Controller *ctx, SDL_Event *ev);
 struct Object *
 controller_add(
 	struct Controller *ctx,
-	struct Object *parent,
+	void **parent,
 	void *obj,
 	struct ObjVtable vtable
 );

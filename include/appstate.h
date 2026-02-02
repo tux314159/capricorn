@@ -16,15 +16,15 @@ struct AllSprites {
 
 /* Only for use by the actual main loop. */
 struct AppstateInternal {
-	uint64_t last_tick_time;
-	int64_t total_delay;
+	int last_tick_time;
+	int total_delay;
 };
 
 struct Appstate {
 	struct AppstateInternal _p;
 
 	struct Config config;
-	uint64_t tick;
+	int tick;
 
 	SDL_Window *sdl_window;
 	SDL_Renderer *sdl_renderer;

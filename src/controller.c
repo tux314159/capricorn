@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "controller.h"
@@ -18,7 +19,7 @@ controller_init(struct Controller *ctx, void *appstate)
 struct Object *
 controller_add(
 	struct Controller *ctx,
-	struct Object *parent,
+	void **parent,
 	void *obj,
 	struct ObjVtable vtable
 )
@@ -169,8 +170,5 @@ void **
 ctrl_get_parent(void **obj_)
 {
 	struct Object *obj = (struct Object *)obj_;
-	if (obj->parent)
-		return &obj->parent->obj;
-	else
-		return NULL;
+	return obj->parent;
 }

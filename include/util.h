@@ -5,6 +5,8 @@
 #include <stdint.h>
 
 #define DIFF(a, b) ((a) > (b) ? (a) - (b) : (b) - (a))
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX(a, b) ((a) < (b) ? (b) : (a))
 
 void *
 xmalloc(size_t size);
@@ -12,13 +14,13 @@ xmalloc(size_t size);
 void *
 xcalloc(size_t n, size_t size);
 
-void
-xfree(void *p);
+void *
+xrealloc(void *p, size_t size);
 
-uint64_t
-ticks_to_ms(uint64_t ticks, uint64_t fps);
+int
+ticks_to_ms(int ticks, int fps);
 
-uint64_t
-ms_to_ticks(uint64_t ms, uint64_t fps);
+int
+ms_to_ticks(int ms, int fps);
 
 #endif

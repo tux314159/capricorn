@@ -19,20 +19,23 @@ xcalloc(size_t n, size_t size)
 	return p;
 }
 
-void
-xfree(void *p)
+void *
+xrealloc(void *p, size_t size)
 {
-	free(p);
+	void *pp = realloc(p, size);
+	if (!pp)
+		abort();
+	return pp;
 }
 
-uint64_t
-ticks_to_ms(uint64_t ticks, uint64_t fps)
+int
+ticks_to_ms(int ticks, int fps)
 {
 	return 1000 * (double)ticks / fps;
 }
 
-uint64_t
-ms_to_ticks(uint64_t ms, uint64_t fps)
+int
+ms_to_ticks(int ms, int fps)
 {
 	return ((double)ms * fps) / 1000;
 }

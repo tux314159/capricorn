@@ -1,4 +1,5 @@
 #include <SDL3_mixer/SDL_mixer.h>
+#include <stdio.h>
 
 #include "appstate.h"
 #include "controller.h"
@@ -28,7 +29,7 @@ chartplayer_tick(void **player_)
 		);
 		struct Object *note = controller_add(
 			&st->controller,
-			*player_,
+			player_,
 			out,
 			(struct ObjVtable){.handle_event = noteobj_handle_event,
 		                       .tick = noteobj_tick,

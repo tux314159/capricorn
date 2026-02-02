@@ -1,11 +1,11 @@
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
 #include <SDL3_mixer/SDL_mixer.h>
+#include <stdio.h>
 
 #include "appstate.h"
 #include "objects/chartplayer.h"
 #include "objects/judgement.h"
-#include "objects/noteobj.h"
 #include "parser.h"
 
 int
@@ -116,20 +116,16 @@ main(int argc, char *argv[])
 	};
 	SDL_SetTextureAlphaMod(appstate.sprites.obj_tap_miss, 100);
 	SDL_SetTextureAlphaMod(appstate.sprites.obj_hold_miss, 100);
-	struct NoteObjRepr notes[5];
-	parse_line(notes, "n,2200,1,1,3", appstate.config);
-	parse_line(notes + 1, "n,2200,1,3,4", appstate.config);
-	parse_line(notes + 2, "n,3300,1,3,3", appstate.config);
-	parse_line(notes + 3, "n,3300,1,2,4", appstate.config);
-	parse_line(notes + 4, "h,4400,1,2,2,1100", appstate.config);
 	struct Judgement judge;
 	for (int i = 0; i < 8; i++)
 		judge.oldest[i] = NULL;
 
 	struct Chart chart;
 	struct ChartPlayer player;
-	chart.n_notes = 5;
-	chart.notes = notes;
+	FILE *chartfile = fopen("assets/monkeys.chart", "r");
+	char *chart_raw;
+	fscanf(chartfile, "%m[^\001]", &chart_raw);
+	parse_chart(&chart, chart_raw);
 	player.chart = &chart;
 	player.next_note = 0;
 	player.start_tick = 0;
@@ -141,7 +137,7 @@ main(int argc, char *argv[])
 	);
 	player.judge = controller_add(
 		&appstate.controller,
-		player_obj,
+		&player_obj->obj,
 		&judge,
 		(struct ObjVtable){.tick = judgement_tick, .render = judgement_render}
 	);
