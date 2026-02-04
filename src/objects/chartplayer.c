@@ -1,5 +1,4 @@
 #include <SDL3_mixer/SDL_mixer.h>
-#include <stdio.h>
 
 #include "appstate.h"
 #include "controller.h"

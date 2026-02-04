@@ -12,52 +12,63 @@ struct Line {
 };
 
 int
+extract_line(Str *dst, const struct Line *line, const char *name)
+{
+	size_t line_sz, name_sz;
+	line_sz = line->e - line->s;
+	name_sz = strlen(name);
+	if (line_sz < name_sz + 2) /* space + data */
+		return 1;
+	if (memcmp(line->s, name, name_sz))
+		return 1;
+	*dst = str_fromraw_n(NULL, line->s + name_sz + 1, line_sz - name_sz - 1);
+	return 0;
+}
+
+int
 parse_chart(struct Chart *chart, const char *in)
 {
 	const char *p, *c;
-	size_t n_lines, line_sz;
+	size_t n_lines;
 	size_t n_notes;
 	size_t i;
 
 	c = in;
 	n_lines = 0;
-	while (*c++)
+	do {
 		if (*c == '\n')
 			n_lines++;
+	} while (*++c);
 	if (*(c - 1) != '\n') /* EOF without newline */
 		n_lines++;
-
 	struct Line *lines = xmalloc(n_lines * sizeof(*lines));
 
 	i = 0;
 	c = in;
 	p = in;
-	while (*c) {
+	do {
 		while (*c && *c != '\n')
 			c++;
 		lines[i++] = (struct Line){.s = p, .e = c};
-		p = ++c;
-	}
+		p = c + 1;
+	} while (*++c);
 
 	/* Start parsing the chart contents. */
-	if (n_lines < 1)
+	if (n_lines < 2)
 		return 1;
-	line_sz = lines[0].e - lines[0].s;
-	if (line_sz < 7) /* chart must have a title */
+	if (extract_line(&chart->title, lines + 0, "CHART") ||
+	    extract_line(&chart->music_file, lines + 1, "MUSIC"))
 		return 1;
-	if (memcmp(lines[0].s, "CHART", 5))
-		return 1;
-	chart->title = str_fromraw_n(NULL, lines[0].s + 6, line_sz - 6);
 
 	n_notes = 0;
-	for (size_t i = 1; i < n_lines; i++)
+	for (size_t i = 2; i < n_lines; i++)
 		if (lines[i].e - lines[i].s &&
 		    (lines[i].s[0] == 'N' || lines[i].s[0] == 'H'))
 			n_notes++;
 
 	chart->notes = xmalloc(n_notes * sizeof(*chart->notes));
 	chart->n_notes = 0;
-	for (size_t i = 1; i < n_lines; i++) {
+	for (size_t i = 2; i < n_lines; i++) {
 		struct NoteObjRepr *note;
 		if (lines[i].e - lines[i].s == 0)
 			continue;
@@ -96,43 +107,4 @@ parse_chart(struct Chart *chart, const char *in)
 
 	free(lines);
 	return 0;
-}
-
-void
-parse_line(
-	struct NoteObjRepr *out,
-	const char *line,
-	const struct Config config
-)
-{
-	switch (line[0]) {
-	case 'N':
-		out->type = NOTEOBJ_TAP;
-		sscanf(
-			line,
-			"N %d %d %d %d\n",
-			&out->targ_time,
-			&out->quadrant,
-			&out->n_bounces,
-			&out->targ_lane
-		);
-		out->duration = 0;
-		break;
-
-	case 'H':
-		out->type = NOTEOBJ_HOLD;
-		sscanf(
-			line,
-			"H %d %d %d %d %d\n",
-			&out->targ_time,
-			&out->duration,
-			&out->quadrant,
-			&out->n_bounces,
-			&out->targ_lane
-		);
-		break;
-
-	default:
-		break;
-	}
 }

@@ -6,6 +6,7 @@
 
 struct Chart {
 	Str title;
+	Str music_file;
 	size_t n_notes;
 	struct NoteObjRepr *notes;
 };

@@ -32,39 +32,7 @@ main(int argc, char *argv[])
 	appstate.sdl_mixer =
 		MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, NULL);
 
-	SDL_DisplayID dispId = 0;
-	{
-		SDL_DisplayID *displays = NULL;
-		int count;
-		displays = SDL_GetDisplays(&count);
-		if (count == 1) {
-			dispId = *displays;
-		} else if (count == 0) {
-			SDL_Log(
-				"No display connected.\n"
-				"We highly recommend having a display so you can see the notes."
-			);
-			return SDL_APP_FAILURE;
-		} else {
-			SDL_Log(
-				"Number of displays: %d;\n"
-				"Multi-display handling has not been implemented.",
-				count
-			);
-			return SDL_APP_FAILURE;
-		}
-	}
-
-	appstate.display_mode = NULL;
-	appstate.display_mode = SDL_GetDesktopDisplayMode(dispId);
-	if (appstate.display_mode == NULL) {
-		SDL_Log("Unable to get display mode: %s", SDL_GetError());
-	}
-
-	appstate.window_size = (SDL_FRect){.x = 0,
-	                                   .y = 0,
-	                                   .w = appstate.display_mode->w / 2,
-	                                   .h = appstate.display_mode->h / 2};
+	appstate.window_size = (SDL_FRect){.x = 0, .y = 0, .w = 640, .h = 640};
 
 	if (!SDL_CreateWindowAndRenderer(
 			PROJECT_NAME,
@@ -122,7 +90,8 @@ main(int argc, char *argv[])
 
 	struct Chart chart;
 	struct ChartPlayer player;
-	FILE *chartfile = fopen("assets/monkeys.chart", "r");
+	FILE *chartfile =
+		fopen("assets/charts/monkeys_spinning_monkeys/chart", "r");
 	char *chart_raw;
 	fscanf(chartfile, "%m[^\001]", &chart_raw);
 	parse_chart(&chart, chart_raw);

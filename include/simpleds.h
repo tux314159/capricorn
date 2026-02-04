@@ -3,8 +3,10 @@
 
 #include <stddef.h>
 
+#ifndef __attribute_warn_unused_result__
 #if defined(__GNUC__) || defined(__clang__) || defined(__MINGW32__)
 #define __attribute_warn_unused_result__ __attribute__((warn_unused_result))
+#endif
 #endif
 
 /* See https://github.com/tux314159/queuebench;
